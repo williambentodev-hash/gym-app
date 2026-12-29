@@ -8,6 +8,8 @@ const edge = process.env.NAVEGADOR ?? 'C:/Program Files (x86)/Microsoft/Edge/App
 // Na CI (Linux) o Chrome roda sem sandbox de usuário.
 const browser = await puppeteer.launch({ executablePath: edge, headless: true, defaultViewport: { width: 420, height: 900 }, args: process.env.CI ? ['--no-sandbox'] : [] });
 export const page = await browser.newPage();
+// LENTIDAO=4 imita uma máquina 4x mais lenta, para achar testes que dependem de sorte.
+if (process.env.LENTIDAO) await page.emulateCPUThrottling(Number(process.env.LENTIDAO));
 const erros = [];
 page.on('pageerror', (e) => erros.push(String(e)));
 page.on('console', (m) => { if (m.type() === 'error') erros.push('console: ' + m.text()); });

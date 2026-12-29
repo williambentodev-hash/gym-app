@@ -36,6 +36,7 @@ await passo('Corrida: grava com GPS e a pausa congela a distância', async () =>
   await reabrir();
   await aba('Corrida');
   await page.setGeolocation({ latitude: -23.587, longitude: -46.657, accuracy: 5 });
+  await ver('Distância na semana'); // a aba Hoje também tem "Iniciar corrida": espera a troca terminar
   await clicar('Iniciar corrida');
   await ver('Pronto para correr?');
   await (await page.waitForSelector('::-p-xpath(//button[normalize-space()="Iniciar"] | //*[@role="button"][.//text()="Iniciar"])', { visible: true })).click();
