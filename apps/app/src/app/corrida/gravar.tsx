@@ -2,7 +2,7 @@
 import { compactarPercurso, registrarCorrida, ritmoAtual, tempoAtivoSeg, type Rastreio } from '@gym/domain';
 import { router, Stack } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Text, View } from 'react-native';
+import { Linking, Platform, Text, View } from 'react-native';
 import { tempo } from '../../aplicacao/consultas';
 import { useApp } from '../../aplicacao/contexto';
 import { km, ritmo, tituloPadrao } from '../../aplicacao/corrida';
@@ -12,6 +12,9 @@ import { anotacoesParaEvento, CamposAnotacoes, Metrica, type AnotacoesCorrida } 
 import { Percurso } from '../../ui/percurso';
 import { cores, espaco, tipo } from '../../ui/tema';
 
+/** Só o app Android grava com a tela apagada (ADR-0020); no navegador o GPS para. */
+const TELA_APAGADA = Platform.OS === 'android';
+
 const sair = () => (router.canGoBack() ? router.back() : router.replace('/corrida'));
 
 const SINAL: Record<SinalGps['estado'], [texto: string, cor: string]> = {
@@ -19,7 +22,8 @@ const SINAL: Record<SinalGps['estado'], [texto: string, cor: string]> = {
   ok: ['GPS com bom sinal', cores.sucesso],
   fraco: ['Sinal de GPS fraco: a distância só conta com sinal bom', cores.alerta],
   negado: ['Sem permissão para usar a localização', cores.erro],
-  indisponivel: ['GPS indisponível no momento', cores.erro],
+  aproximado: ['A localização permitida é só a aproximada', cores.erro],
+  indisponivel: ['GPS indisponível: confira se a localização está ligada', cores.erro],
 };
 
 export default function GravarCorrida() {
@@ -46,9 +50,20 @@ export default function GravarCorrida() {
         <Stack.Screen options={{ title: '' }} />
         <Cartao>
           <Text style={tipo.apoio}>O Forja usa o GPS para medir distância e ritmo. Ao iniciar, permita o acesso à localização.</Text>
-          <Text style={tipo.apoio}>Deixe esta tela aberta durante a corrida: ela fica acesa sozinha. Se você bloquear o celular ou trocar de app, o GPS para e o trecho entra como linha reta quando você voltar.</Text>
+          {TELA_APAGADA ? (
+            <Text style={tipo.apoio}>Pode bloquear o celular e correr: a gravação continua, com um aviso de corrida em andamento. Só não feche o Forja na lista de apps recentes.</Text>
+          ) : (
+            <Text style={tipo.apoio}>Deixe esta tela aberta durante a corrida: ela fica acesa sozinha. Se você bloquear o celular ou trocar de app, o GPS para e o trecho entra como linha reta quando você voltar. No aplicativo Android do Forja dá para gravar com a tela apagada.</Text>
+          )}
           <Botao titulo="Iniciar" icone="play" desabilitado={!pronto} onPress={() => { vibrar('sucesso'); setAgora(Date.now()); iniciar(); }} />
         </Cartao>
+        {TELA_APAGADA ? (
+          <Cartao>
+            <Text style={tipo.subtitulo}>A gravação parou com a tela apagada?</Text>
+            <Text style={tipo.apoio}>Alguns celulares fecham apps para poupar bateria. Nas configurações do Forja, em Bateria, escolha “Sem restrições”.</Text>
+            <Botao compacto variante="secundario" titulo="Abrir configurações do Forja" icone="settings-outline" onPress={() => Linking.openSettings()} />
+          </Cartao>
+        ) : null}
         <Botao variante="secundario" titulo="Corri na esteira: registrar à mão" onPress={() => router.replace('/corrida/manual')} />
       </Tela>
     );
@@ -79,7 +94,7 @@ export default function GravarCorrida() {
           <Text style={[tipo.nota, { flex: 1 }]}>{textoSinal}{sinal.precisaoM !== undefined && (sinal.estado === 'ok' || sinal.estado === 'fraco') ? ` (±${Math.round(sinal.precisaoM)} m)` : ''}</Text>
         </View>
       ) : null}
-      {gravando && sinal.estado === 'negado' ? <Aviso texto="Libere a localização para o Forja nas configurações do navegador ou do celular, pause e continue. O tempo segue contando." /> : null}
+      {gravando && (sinal.estado === 'negado' || sinal.estado === 'aproximado') ? <Aviso texto={`Libere a localização ${sinal.estado === 'aproximado' ? 'precisa ' : ''}para o Forja nas configurações ${TELA_APAGADA ? 'do celular' : 'do navegador ou do celular'}, pause e continue. O tempo segue contando.`} /> : null}
       {gravando ? (
         <Botao titulo="Pausar" icone="pause" onPress={pausar} style={{ minHeight: 64 }} />
       ) : (

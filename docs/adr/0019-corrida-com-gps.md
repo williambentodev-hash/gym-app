@@ -1,6 +1,6 @@
 # ADR-0019: Corrida com GPS
 
-- **Status:** Aceito
+- **Status:** Aceito (item 6 alterado no Android pelo [ADR-0020](0020-gravacao-com-a-tela-apagada.md))
 - **Data:** 2026-12-29
 - **Fase:** 6
 

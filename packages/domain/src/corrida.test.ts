@@ -88,6 +88,15 @@ describe('rastreio', () => {
     expect(ritmoAtual(r, t0 + 100_000)).toBeCloseTo(333, -1);
   });
 
+  it('lote atrasado (tela apagada): vale a hora da leitura, e leitura velha ou fora de ordem é ignorada', () => {
+    let r = iniciarRastreio('c', t0);
+    expect(registrarLeitura(r, em(-800), t0 - 60_000)).toBe(r); // última posição conhecida, de antes da corrida
+    for (let s = 0; s <= 300; s += 5) r = registrarLeitura(r, em(s * 3), t0 + s * 1000); // chega tudo de uma vez
+    expect(r.distanciaM).toBeCloseTo(900, 0);
+    expect(r.trechos[0]!.at(-1)!.t).toBe(300);
+    expect(registrarLeitura(r, em(895), t0 + 298_000)).toBe(r);
+  });
+
   it('pausa: o tempo para e o deslocamento durante a pausa não conta', () => {
     let r = iniciarRastreio('c', t0);
     r = registrarLeitura(r, em(0), t0);

@@ -38,17 +38,22 @@ export function retomarRastreio(r: Rastreio, agoraMs: number): Rastreio {
   return { ...r, status: 'gravando', retomadaEmMs: agoraMs, trechos };
 }
 
-/** Aceita ou ignora uma leitura. Devolve o MESMO objeto quando ignora (nada mudou). */
-export function registrarLeitura(r: Rastreio, l: LeituraGps, agoraMs: number): Rastreio {
-  if (r.status !== 'gravando') return r;
+/**
+ * Aceita ou ignora uma leitura. Devolve o MESMO objeto quando ignora (nada mudou).
+ * `lidaEmMs` é a hora da LEITURA: com a tela apagada o Android entrega em lotes atrasados.
+ */
+export function registrarLeitura(r: Rastreio, l: LeituraGps, lidaEmMs: number): Rastreio {
+  if (r.status !== 'gravando' || r.retomadaEmMs === null) return r;
+  if (lidaEmMs < r.retomadaEmMs) return r; // posição antiga, guardada de antes de iniciar ou de continuar
   const precisao = l.precisaoM ?? PRECISAO_MAXIMA_M;
   if (precisao > PRECISAO_MAXIMA_M) return r;
-  const t = tempoAtivoSeg(r, agoraMs);
+  const t = tempoAtivoSeg(r, lidaEmMs);
   const ponto: Ponto = { lat: l.lat, lon: l.lon, t, ...(typeof l.alt === 'number' ? { alt: l.alt } : {}) };
   const trecho = r.trechos.at(-1) ?? [];
   const ultimo = trecho.at(-1);
   let d = 0;
   if (ultimo) {
+    if (t < ultimo.t) return r; // lote fora de ordem
     d = distanciaEntre(ultimo, ponto);
     // Parado, o GPS "passeia" em volta do ponto: exige um deslocamento mínimo proporcional à imprecisão.
     if (d < Math.min(10, Math.max(4, precisao / 3))) return r;

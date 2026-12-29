@@ -54,3 +54,4 @@ docs/
 | [0017](docs/adr/0017-nome-e-marca-forja.md) | Nome e marca "Forja", com os identificadores técnicos preservados | Aceito |
 | [0018](docs/adr/0018-visual-de-familia-com-rumo-e-prumo.md) | Visual de família com o Rumo e o Prumo (nome e cores preservados) | Aceito |
 | [0019](docs/adr/0019-corrida-com-gps.md) | Corrida com GPS: contexto próprio, percurso no evento, mapa só a pedido | Aceito |
+| [0020](docs/adr/0020-gravacao-com-a-tela-apagada.md) | Gravação com a tela apagada no app Android (serviço em primeiro plano) | Aceito |

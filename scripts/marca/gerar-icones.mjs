@@ -105,6 +105,9 @@ const splash = svg(
 const arredondado = icone.replace(/(<svg[^>]*>)/, '$1<defs><clipPath id="cantos"><rect width="1024" height="1024" rx="230"/></clipPath></defs><g clip-path="url(#cantos)">').replace('</svg>', '</g></svg>');
 const publico = join('..', 'public', 'icones');
 
+// Aviso "Corrida em andamento" na barra do Android: silhueta branca, quase sem margem.
+const notificacao = svg(96, simbolo({ cx: 48, cy: 48, raio: 46, preenchimento: '#FFFFFF', id: 'n' }));
+
 const saidas = [
   ['icon.png', icone, 1024],
   ['favicon.png', icone, 48],
@@ -112,6 +115,7 @@ const saidas = [
   ['android-icon-foreground.png', androidFrente, 512],
   ['android-icon-background.png', androidFundo, 512],
   ['android-icon-monochrome.png', androidMono, 432],
+  ['android-icon-notificacao.png', notificacao, 96],
   [join(publico, 'forja-192.png'), arredondado, 192],
   [join(publico, 'forja-512.png'), arredondado, 512],
   [join(publico, 'forja-mascara-192.png'), icone, 192],

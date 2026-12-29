@@ -5,7 +5,7 @@ import {
 } from '@gym/domain';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AppState } from 'react-native';
-import { acompanharPosicao, liberarTela, manterTelaLigada, type ErroGps } from '../infra/gps';
+import { acompanharPosicao, encerrarGravacaoOrfa, liberarTela, manterTelaLigada, type ErroGps } from '../infra/gps';
 import { useApp } from './contexto';
 import { novoId } from './motor';
 
@@ -57,10 +57,14 @@ export function RastreioProvider({ children }: { children: ReactNode }) {
     atual.current = r;
     setRastreio(r);
   }, []);
-  const salvar = useCallback(
-    (r: Rastreio | null) => rascunhos.gravar(CHAVE, r ? serializar(r) : '').catch(() => undefined),
-    [rascunhos],
-  );
+  const salvoEm = useRef(0);
+  const salvar = useCallback((r: Rastreio | null) => {
+    salvoEm.current = Date.now();
+    return rascunhos.gravar(CHAVE, r ? serializar(r) : '').catch(() => undefined);
+  }, [rascunhos]);
+
+  // O sistema pode ter fechado o app no meio de uma corrida e deixado o GPS ligado.
+  useEffect(() => { encerrarGravacaoOrfa(); }, []);
 
   useEffect(() => {
     if (!pronto) return;
@@ -79,11 +83,13 @@ export function RastreioProvider({ children }: { children: ReactNode }) {
     let encerrado = false;
     setSinal({ estado: 'procurando' });
     acompanharPosicao(
-      (l) => {
+      (l, lidaEmMs) => {
         if (encerrado || !atual.current) return;
         setSinal({ estado: (l.precisaoM ?? 99) <= 35 ? 'ok' : 'fraco', ...(l.precisaoM === null ? {} : { precisaoM: l.precisaoM }) });
-        const novo = registrarLeitura(atual.current, l, Date.now());
+        const novo = registrarLeitura(atual.current, l, lidaEmMs);
         if (novo !== atual.current) mudar(novo);
+        // Com a tela apagada o setInterval pode parar; a leitura do GPS continua chegando.
+        if (Date.now() - salvoEm.current >= SALVAR_A_CADA_MS) salvar(atual.current);
       },
       (estado) => { if (!encerrado) setSinal({ estado }); },
     ).then((p) => { if (encerrado) p(); else parar = p; });
