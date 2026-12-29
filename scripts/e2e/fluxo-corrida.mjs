@@ -71,6 +71,8 @@ await passo('Corrida: salva, mostra parciais e só carrega o mapa quando pedido'
   await page.screenshot({ path: process.argv[3] + '/corrida-detalhe.png', fullPage: true });
   await clicar('Ver no mapa');
   await ver('© colaboradores do OpenStreetMap');
+  // Os pedidos saem logo depois de o mapa aparecer: espera até 5 s pelo primeiro.
+  for (let i = 0; i < 50 && !capturado.blocosDeMapa; i++) await new Promise((f) => setTimeout(f, 100));
   if (!capturado.blocosDeMapa) throw new Error('o mapa não pediu nenhum bloco');
 });
 await passo('Corrida: painel soma a semana, define meta e mostra recordes', async () => {
