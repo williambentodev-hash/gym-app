@@ -101,6 +101,10 @@ const splash = svg(
     simbolo({ cx: 512, cy: 512, raio: 300, preenchimento: 'url(#laranja)', id: 's' }),
 );
 
+// Web instalada (PWA): "any" com cantos arredondados próprios; "mascara" e Apple de borda a borda (o sistema recorta).
+const arredondado = icone.replace(/(<svg[^>]*>)/, '$1<defs><clipPath id="cantos"><rect width="1024" height="1024" rx="230"/></clipPath></defs><g clip-path="url(#cantos)">').replace('</svg>', '</g></svg>');
+const publico = join('..', 'public', 'icones');
+
 const saidas = [
   ['icon.png', icone, 1024],
   ['favicon.png', icone, 48],
@@ -108,9 +112,15 @@ const saidas = [
   ['android-icon-foreground.png', androidFrente, 512],
   ['android-icon-background.png', androidFundo, 512],
   ['android-icon-monochrome.png', androidMono, 432],
+  [join(publico, 'forja-192.png'), arredondado, 192],
+  [join(publico, 'forja-512.png'), arredondado, 512],
+  [join(publico, 'forja-mascara-192.png'), icone, 192],
+  [join(publico, 'forja-mascara-512.png'), icone, 512],
+  [join(publico, 'forja-apple-180.png'), icone, 180],
 ];
 
 await mkdir(join(assets, 'marca'), { recursive: true });
+await mkdir(join(assets, publico), { recursive: true });
 await writeFile(join(assets, 'marca', 'forja-icone.svg'), icone);
 await writeFile(join(assets, 'marca', 'forja-simbolo.svg'), splash);
 for (const [nome, fonte, lado] of saidas) {

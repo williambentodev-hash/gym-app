@@ -84,5 +84,19 @@ await passo('Corrida: painel soma a semana, define meta e mostra recordes', asyn
   await ver('a meta de 15 km');
   await ver('6,4'); // 5,2 à mão + 1,2 com GPS
 });
+await passo('instala como aplicativo: manifesto em tela cheia e ícones no tamanho declarado', async () => {
+  const problemas = await page.evaluate(async () => {
+    const m = await (await fetch(document.querySelector('link[rel=manifest]').href)).json();
+    const erros = m.display === 'standalone' ? [] : [`display ${m.display}`];
+    const apple = document.querySelector('link[rel=apple-touch-icon]');
+    for (const i of [...m.icons, { src: apple.href, sizes: apple.sizes.value }]) {
+      const img = await createImageBitmap(await (await fetch(i.src)).blob()).catch(() => null);
+      if (`${img?.width}x${img?.height}` !== i.sizes) erros.push(`${i.src}: ${img?.width}x${img?.height}`);
+    }
+    if (!m.icons.some((i) => i.sizes === '512x512' && i.purpose === 'maskable')) erros.push('sem ícone de 512 com máscara');
+    return erros;
+  });
+  if (problemas.length) throw new Error(problemas.join('; '));
+});
 await conferirAbas('corrida');
 await terminar();

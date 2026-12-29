@@ -71,4 +71,5 @@ Os tokens viram um módulo de tema único no app (`apps/app/src/ui/tema.ts`), e 
 - Fonte única: `scripts/marca/gerar-icones.mjs`. Para mudar o ícone, edite o desenho e rode `pnpm marca:gerar`; nunca edite os PNGs à mão.
 - O símbolo usa um degradê vertical sutil `#FF9A4D` → `acento` → `acentoPressionado` (metal em brasa). Na interface, o laranja continua **chapado**: o degradê é exclusivo da marca.
 - Sempre sobre grafite (`fundo`), nunca sobre branco. Versão monocromática: silhueta branca, para os ícones temáticos do Android.
+- O mesmo script gera os ícones da web instalada (`apps/app/public/icones/`), usados pelo `manifest.json`. Se o desenho mudar, mude também o nome dos arquivos: o celular guarda o ícone antigo pelo endereço.
 - SVGs de referência em `apps/app/assets/marca/`.
