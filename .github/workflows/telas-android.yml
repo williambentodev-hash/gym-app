@@ -13,8 +13,14 @@ jobs:
   telas:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        navegacao: [gestural, threebutton]
+        versao: [atual, anterior]
     env:
-      APK: ${{ inputs.apk || vars.APK_TESTE }}
+      APK: ${{ inputs.apk }}
+      NAVEGACAO: ${{ matrix.navegacao }}
     steps:
       - uses: actions/checkout@v5
       - name: Liberar aceleração (KVM)
@@ -23,7 +29,7 @@ jobs:
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - name: Baixar APK e Maestro
         run: |
-          curl -fsSL -o app.apk "${APK:-$(cat apps/app/.maestro/apk.txt)}"
+          curl -fsSL -o app.apk "${APK:-$(cat apps/app/.maestro/apk-${{ matrix.versao }}.txt)}"
           curl -fsSL https://get.maestro.mobile.dev | bash
           echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
       - uses: reactivecircus/android-emulator-runner@v2
@@ -36,5 +42,5 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: telas
+          name: telas-${{ matrix.versao }}-${{ matrix.navegacao }}
           path: telas
