@@ -32,25 +32,29 @@
 
 ## Tipografia
 
-Fonte do sistema: San Francisco no iOS e na web em Apple, Roboto no Android. Escala inspirada no HIG:
+**Manrope**, a mesma do Rumo e do Prumo ([ADR-0018](../adr/0018-visual-de-familia-com-rumo-e-prumo.md)), embarcada no app em quatro pesos. Cada peso é uma família: use os tokens de `tipo` ou `fonte`, nunca `fontWeight`.
 
 | Estilo | Tamanho / peso | Uso |
 |---|---|---|
-| `tituloGrande` | 34 / bold | Título da tela (ex.: "Hoje") |
-| `titulo` | 22 / semibold | Seções |
-| `destaque` | 17 / semibold | Nome do exercício |
-| `corpo` | 17 / regular | Texto geral |
-| `apoio` | 15 / regular | Rótulos |
-| `nota` | 13 / regular | Metadados |
-| `numeroGrande` | 48 / semibold, **algarismos tabulares** | Carga, repetições, timer na execução |
+| `sobrelinha` | 11 / 700, maiúsculas, laranja | Linha acima do título |
+| `tituloGrande` | 34 (28 no celular) / 800 | Título da tela |
+| `titulo` | 21 / 700 | Título de cartão |
+| `subtitulo` | 18 / 700 | Seções |
+| `destaque` | 16 / 700 | Itens e botões |
+| `corpo` | 16 / 600 | Linhas de lista |
+| `apoio` | 15 / 400 | Texto corrido |
+| `nota` | 13 / 400 | Metadados |
+| `numeroGrande` | 48 / 800, algarismos tabulares | Carga, repetições, timer, distância |
 
 Números sempre com **algarismos tabulares** (`fontVariant: ['tabular-nums']`), para não "dançarem" quando o timer muda.
 
-## Espaçamento e forma
+## Espaçamento, forma e layout
 
-- Grade de **4 pt**: 4, 8, 12, 16, 24, 32.
-- Raios: **12** (cartões), **10** (botões e campos), **999** (pílulas e chips).
-- Margem lateral das telas: **16** (compacto) / **20** (padrão).
+- Grade de **4 pt**: 4, 8, 12, 16, 24, 32. Margem lateral das telas: 20.
+- Raios: **28** (bloco de destaque), **24** (cartões), **18** (blocos internos), **12** (botões e campos), **999** (pílulas).
+- Cartões com borda fina (`separador`), sem sombra.
+- Navegação: barra inferior até 640 px; marca e pílulas no topo a partir daí.
+- Largura máxima: 1152 nas abas (duas colunas a partir de 1024), 720 em leitura e formulários.
 
 ## Movimento
 

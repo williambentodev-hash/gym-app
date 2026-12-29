@@ -9,7 +9,7 @@ import { prescricaoPadrao } from '../aplicacao/consultas';
 import { useApp } from '../aplicacao/contexto';
 import { novoId } from '../aplicacao/motor';
 import { avisar, Botao, Campo, Cartao, Chip } from '../ui/componentes';
-import { cores, espaco, margemTela, raio, tipo } from '../ui/tema';
+import { cores, espaco, largura, margemTela, raio, tipo } from '../ui/tema';
 
 type Params = { modo: 'adicionar' | 'substituir'; fichaId?: string; treinoId?: string; sessaoId?: string; itemId?: string };
 const normalizar = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
@@ -52,7 +52,7 @@ export default function SeletorExercicio() {
 
   return (
     <View style={{ flex: 1, backgroundColor: cores.fundo }}>
-      <View style={{ padding: margemTela, gap: espaco.m }}>
+      <View style={{ padding: margemTela, gap: espaco.m, width: '100%', maxWidth: largura.leitura, alignSelf: 'center' }}>
         {itemAtual ? <Text style={tipo.apoio}>Substituir {catalogo.porId.get(itemAtual.exercicioId)?.nome} por:</Text> : null}
         <Campo value={busca} onChangeText={setBusca} placeholder="Buscar exercício" autoCorrect={false} clearButtonMode="while-editing" />
         <FlatList
@@ -67,7 +67,7 @@ export default function SeletorExercicio() {
       <FlatList
         data={lista}
         keyExtractor={(e) => e.id}
-        contentContainerStyle={{ paddingHorizontal: margemTela, paddingBottom: 60, gap: espaco.s }}
+        contentContainerStyle={{ paddingHorizontal: margemTela, paddingBottom: 60, gap: espaco.s, width: '100%', maxWidth: largura.leitura, alignSelf: 'center' }}
         keyboardShouldPersistTaps="handled"
         ListEmptyComponent={
           busca.trim() ? (
@@ -86,7 +86,7 @@ export default function SeletorExercicio() {
           )
         }
         renderItem={({ item: e }) => (
-          <Pressable onPress={() => escolher(e)} style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: espaco.m, backgroundColor: cores.superficie, borderRadius: raio.cartao, padding: espaco.s }, pressed && { opacity: 0.7 }]}>
+          <Pressable onPress={() => escolher(e)} style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: espaco.m, backgroundColor: cores.superficie, borderRadius: raio.bloco, borderWidth: 1, borderColor: cores.separador, padding: espaco.s }, pressed && { opacity: 0.7 }]}>
             <View style={{ width: 56, height: 56, borderRadius: raio.botao, backgroundColor: cores.texto, overflow: 'hidden' }}>
               {e.miniaturaUrl ? <Image source={{ uri: e.miniaturaUrl }} style={{ width: 56, height: 56 }} contentFit="cover" cachePolicy="disk" transition={150} /> : null}
             </View>

@@ -1,5 +1,5 @@
 // Tokens do tema (docs/design/identidade-visual.md). Nenhuma cor ou medida solta nos componentes.
-import { Platform, type TextStyle } from 'react-native';
+import type { TextStyle } from 'react-native';
 
 export const cores = {
   fundo: '#121214', // grafite: o "preto menos preto"
@@ -19,28 +19,32 @@ export const cores = {
 } as const;
 
 export const espaco = { xs: 4, s: 8, m: 12, l: 16, xl: 24, xxl: 32 } as const;
-export const raio = { cartao: 12, botao: 10, pilula: 999 } as const;
+/** Mesma forma do Rumo e do Prumo: cartões bem arredondados, controles médios, pílulas. */
+export const raio = { destaque: 28, cartao: 24, bloco: 18, botao: 12, pilula: 999 } as const;
 export const margemTela = 20;
 export const alvoToque = 44;
+/** Largura máxima do conteúdo: painéis (abas) e telas de leitura/formulário. */
+export const largura = { painel: 1152, leitura: 720 } as const;
+/** Pontos de quebra: navegação no topo e duas colunas. */
+export const quebra = { media: 640, grande: 1024 } as const;
 
-const familia = Platform.select({ web: '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Inter, sans-serif', default: undefined });
+/** Manrope, um arquivo por peso (carregados em app/_layout.tsx). Nunca use fontWeight junto: o navegador engrossaria de novo. */
+export const fonte = { normal: 'Manrope_400Regular', media: 'Manrope_600SemiBold', forte: 'Manrope_700Bold', extra: 'Manrope_800ExtraBold' } as const;
 
-const t = (fontSize: number, fontWeight: TextStyle['fontWeight'], extra: TextStyle = {}): TextStyle => ({
-  fontSize,
-  fontWeight,
-  color: cores.texto,
-  ...(familia ? { fontFamily: familia } : {}),
-  ...extra,
-});
+const t = (fontSize: number, fontFamily: string, extra: TextStyle = {}): TextStyle => ({ fontSize, fontFamily, color: cores.texto, ...extra });
+const tabular: TextStyle = { fontVariant: ['tabular-nums'] };
 
 export const tipo = {
-  tituloGrande: t(34, '700', { letterSpacing: 0.37 }),
-  titulo: t(22, '600'),
-  destaque: t(17, '600'),
-  corpo: t(17, '400'),
-  apoio: t(15, '400', { color: cores.textoSecundario }),
-  nota: t(13, '400', { color: cores.textoSecundario }),
-  rotulo: t(13, '600', { color: cores.textoSecundario, textTransform: 'uppercase', letterSpacing: 0.6 }),
-  numeroGrande: t(48, '600', { fontVariant: ['tabular-nums'] }),
-  numero: t(17, '600', { fontVariant: ['tabular-nums'] }),
+  tituloGrande: t(34, fonte.extra, { letterSpacing: -0.85 }),
+  titulo: t(21, fonte.forte, { letterSpacing: -0.4 }),
+  subtitulo: t(18, fonte.forte, { letterSpacing: -0.3 }),
+  destaque: t(16, fonte.forte),
+  corpo: t(16, fonte.media),
+  apoio: t(15, fonte.normal, { color: cores.textoSecundario, lineHeight: 22 }),
+  nota: t(13, fonte.normal, { color: cores.textoSecundario, lineHeight: 19 }),
+  rotulo: t(13, fonte.media, { color: cores.textoSecundario }),
+  /** Linha curta acima do título da tela, na cor da marca. */
+  sobrelinha: t(11, fonte.forte, { color: cores.acento, textTransform: 'uppercase', letterSpacing: 1.5 }),
+  numeroGrande: t(48, fonte.extra, { letterSpacing: -1.5, ...tabular }),
+  numero: t(16, fonte.forte, tabular),
 } as const;

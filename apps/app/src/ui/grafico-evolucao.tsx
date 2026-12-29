@@ -10,23 +10,23 @@ export type PontoGrafico = { chave: string; valor: number; rotulo: string; detal
 
 const ALTURA = 160;
 
-export function GraficoEvolucao({ pontos, formatar }: { pontos: PontoGrafico[]; formatar: (v: number) => string }) {
+export function GraficoEvolucao({ pontos, formatar, unidade = 'treinos', baseZero }: { pontos: PontoGrafico[]; formatar: (v: number) => string; unidade?: string; baseZero?: boolean }) {
   const [selecionado, setSelecionado] = useState<string | null>(pontos.at(-1)?.chave ?? null);
   if (pontos.length === 0) return null;
   const max = Math.max(...pontos.map((p) => p.valor));
   const min = Math.min(...pontos.map((p) => p.valor));
   // Base não-zero quando a variação é pequena: evolução de carga é de poucos %. A linha de base fica rotulada.
   // Com 1 ponto (ou todos iguais) não há variação a ampliar: base zero.
-  const base = pontos.length > 1 && max > min && min > 0 && (max - min) / max < 0.5 ? Math.max(0, min - (max - min)) : 0;
-  const altura = (v: number) => Math.max(4, ((v - base) / (max - base || 1)) * ALTURA);
+  const base = !baseZero && pontos.length > 1 && max > min && min > 0 && (max - min) / max < 0.5 ? Math.max(0, min - (max - min)) : 0;
+  const altura = (v: number) => (baseZero && v === 0) ? 0 : Math.max(4, ((v - base) / (max - base || 1)) * ALTURA);
   const atual = pontos.find((p) => p.chave === selecionado) ?? pontos.at(-1)!;
   const recordeChave = pontos.reduce((a, b) => (b.valor >= a.valor ? b : a)).chave;
 
   return (
-    <View style={{ gap: espaco.s }} accessibilityRole="image" accessibilityLabel={`Evolução: ${pontos.length} treinos, melhor ${formatar(max)}`}>
+    <View style={{ gap: espaco.s }} accessibilityRole="image" accessibilityLabel={`Evolução: ${pontos.length} ${unidade}, melhor ${formatar(max)}`}>
       <View style={{ minHeight: 40 }}>
         <Text style={[tipo.numeroGrande, { fontSize: 32 }]}>{formatar(atual.valor)}</Text>
-        <Text style={tipo.nota}>{atual.rotulo} · {atual.detalhe}{atual.chave === recordeChave ? ' · recorde' : ''}</Text>
+        <Text style={tipo.nota}>{atual.rotulo} · {atual.detalhe}{!baseZero && atual.chave === recordeChave ? ' · recorde' : ''}</Text>
       </View>
       <View style={{ height: ALTURA, flexDirection: 'row', alignItems: 'flex-end', gap: 2, borderBottomWidth: 1, borderColor: cores.separador }}>
         {/* linha recessiva no valor máximo */}
@@ -39,7 +39,7 @@ export function GraficoEvolucao({ pontos, formatar }: { pontos: PontoGrafico[]; 
               accessibilityLabel={`${p.rotulo}: ${formatar(p.valor)}`}
               onPress={() => setSelecionado(p.chave)}
               hitSlop={{ top: 40, bottom: 8 }}
-              style={{ flex: 1, maxWidth: 28, height: '100%', justifyContent: 'flex-end' }}
+              style={{ flex: 1, maxWidth: baseZero ? 64 : 28, height: '100%', justifyContent: 'flex-end' }}
             >
               <View
                 style={{

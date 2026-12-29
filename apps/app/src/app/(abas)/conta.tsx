@@ -32,7 +32,7 @@ export default function Conta() {
   }
 
   async function excluirConta() {
-    if (!(await confirmar('Excluir sua conta?', 'Todos os seus treinos, fichas e dados de login serão apagados da nuvem e deste aparelho. Isso não pode ser desfeito. Se quiser, exporte seus dados antes.', 'Continuar'))) return;
+    if (!(await confirmar('Excluir sua conta?', 'Todos os seus treinos, corridas, fichas e dados de login serão apagados da nuvem e deste aparelho. Isso não pode ser desfeito. Se quiser, exporte seus dados antes.', 'Continuar'))) return;
     if (!(await confirmar('Tem certeza?', 'Última confirmação: excluir definitivamente a conta e todos os dados.', 'Excluir definitivamente'))) return;
     await acao('excluir', async () => {
       const n = await excluirContaNoServidor();
@@ -50,7 +50,7 @@ export default function Conta() {
   }
 
   return (
-    <Tela titulo="Conta">
+    <Tela sobrelinha="Configurações" titulo="Conta">
       <Cartao>
         {logado && sessao ? (
           <>
@@ -61,7 +61,7 @@ export default function Conta() {
         ) : (
           <>
             <Text style={tipo.titulo}>Entre para sincronizar</Text>
-            <Text style={tipo.apoio}>Sem login o app funciona normalmente: tudo fica salvo neste aparelho. Com login, seus treinos ficam disponíveis no celular e na web.</Text>
+            <Text style={tipo.apoio}>Sem login o app funciona normalmente: tudo fica salvo neste aparelho. Com login, seus treinos e corridas ficam disponíveis no celular e na web.</Text>
             <Botao titulo="Entrar com Google" icone="logo-google" onPress={() => authClient.signIn.social({ provider: 'google', callbackURL: '/' })} />
           </>
         )}

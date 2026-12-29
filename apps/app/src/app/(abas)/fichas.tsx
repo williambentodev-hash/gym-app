@@ -7,7 +7,7 @@ import { Text, View } from 'react-native';
 import { encadear } from '../../aplicacao/consultas';
 import { useApp } from '../../aplicacao/contexto';
 import { novoId } from '../../aplicacao/motor';
-import { avisar, Botao, Campo, Cartao, Chip, Linha, Secao, Separador, Tela, Vazio } from '../../ui/componentes';
+import { avisar, Botao, Campo, Cartao, Chip, Colunas, Linha, Secao, Separador, Tela, Vazio } from '../../ui/componentes';
 import { cores, espaco, tipo } from '../../ui/tema';
 
 export default function Fichas() {
@@ -39,38 +39,47 @@ export default function Fichas() {
   };
 
   return (
-    <Tela titulo="Fichas">
-      <Cartao destaque onPress={() => router.push('/ia')}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: espaco.m }}>
-          <Ionicons name="sparkles" size={24} color={cores.acento} />
-          <View style={{ flex: 1 }}>
-            <Text style={tipo.destaque}>Montar com IA</Text>
-            <Text style={tipo.nota}>Uma especialista em treino monta a ficha pelo seu objetivo. Você revisa antes de salvar.</Text>
-          </View>
-          <Ionicons name="chevron-forward" size={18} color={cores.textoTerciario} />
-        </View>
-      </Cartao>
-      <Cartao>
-        <Campo value={nome} onChangeText={setNome} placeholder="Nome da ficha (ex.: Hipertrofia ABC)" returnKeyType="done" onSubmitEditing={criar} />
-        <Botao titulo="Criar ficha" icone="add" onPress={criar} />
-      </Cartao>
-
-      {fichas.length === 0 ? <Vazio icone="list" titulo="Nenhuma ficha ainda" texto="Crie uma ficha, adicione treinos (A, B, C…) e escolha os exercícios do catálogo." /> : null}
-
-      {[['Ativas', ativas], ['Inativas', inativas]].map(([titulo, lista]) =>
-        (lista as typeof fichas).length ? (
-          <Secao key={titulo as string} titulo={titulo as string}>
-            <Cartao style={{ paddingVertical: espaco.xs, gap: 0 }}>
-              {(lista as typeof fichas).map((f, i) => (
-                <View key={f.fichaId}>
-                  {i > 0 ? <Separador /> : null}
-                  <Linha titulo={f.nome} detalhe={resumo(f.fichaId)} direita={f.ativa ? <Chip texto="Ativa" ativo /> : undefined} onPress={() => router.push({ pathname: '/ficha/[fichaId]', params: { fichaId: f.fichaId } })} />
-                </View>
-              ))}
+    <Tela painel sobrelinha="Academia" titulo="Fichas">
+      <Colunas
+        principal={
+          <>
+            {fichas.length === 0 ? <Vazio icone="list" titulo="Nenhuma ficha ainda" texto="Crie uma ficha, adicione treinos (A, B, C…) e escolha os exercícios do catálogo." /> : null}
+            {([['Ativas', ativas], ['Inativas', inativas]] as const).map(([titulo, lista]) =>
+              lista.length ? (
+                <Secao key={titulo} titulo={titulo}>
+                  <Cartao style={{ paddingVertical: espaco.s, gap: 0 }}>
+                    {lista.map((f, i) => (
+                      <View key={f.fichaId}>
+                        {i > 0 ? <Separador /> : null}
+                        <Linha titulo={f.nome} detalhe={resumo(f.fichaId)} direita={f.ativa ? <Chip texto="Ativa" ativo /> : undefined} onPress={() => router.push({ pathname: '/ficha/[fichaId]', params: { fichaId: f.fichaId } })} />
+                      </View>
+                    ))}
+                  </Cartao>
+                </Secao>
+              ) : null,
+            )}
+          </>
+        }
+        lateral={
+          <>
+            <Cartao>
+              <Text style={tipo.subtitulo}>Nova ficha</Text>
+              <Campo value={nome} onChangeText={setNome} placeholder="Nome da ficha (ex.: Hipertrofia ABC)" returnKeyType="done" onSubmitEditing={criar} />
+              <Botao titulo="Criar ficha" icone="add" onPress={criar} />
             </Cartao>
-          </Secao>
-        ) : null,
-      )}
+            <Cartao destaque onPress={() => router.push('/ia')}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: espaco.m }}>
+                <Ionicons name="sparkles" size={24} color={cores.acento} />
+                <View style={{ flex: 1 }}>
+                  <Text style={tipo.destaque}>Montar com IA</Text>
+                  <Text style={tipo.nota}>Uma especialista em treino monta a ficha pelo seu objetivo. Você revisa antes de salvar.</Text>
+                </View>
+                <Ionicons name="chevron-forward" size={18} color={cores.textoTerciario} />
+              </View>
+            </Cartao>
+          </>
+        }
+      />
     </Tela>
   );
 }

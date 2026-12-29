@@ -51,6 +51,23 @@ describe('motor de sincronização', () => {
     expect(await a.store.pendentes(10)).toHaveLength(0);
   });
 
+  it('divide os pendentes grandes em lotes que cabem no limite do servidor, na ordem', async () => {
+    const servidor = new ServidorMemoria();
+    const a = criarAparelho(servidor, 'a');
+    const tamanhos: number[] = [];
+    const push = a.transporte.push.bind(a.transporte);
+    a.transporte.push = async (req) => {
+      tamanhos.push(JSON.stringify(req).length);
+      return push(req);
+    };
+    for (let n = 0; n < 200; n++) await a.motor.registrar('Teste', { n, percurso: 'x'.repeat(12_000) });
+    await a.motor.sincronizar();
+    expect(tamanhos.length).toBeGreaterThan(1);
+    expect(Math.max(...tamanhos)).toBeLessThan(1_000_000);
+    expect(await a.store.pendentes(500)).toHaveLength(0);
+    expect(servidor.log.map((e) => (e.payload as { n: number }).n)).toEqual(Array.from({ length: 200 }, (_, n) => n));
+  });
+
   it('cursor não pula eventos de outro aparelho quando o próprio push recebe seq alto', async () => {
     const servidor = new ServidorMemoria();
     const a = criarAparelho(servidor, 'a', 1);

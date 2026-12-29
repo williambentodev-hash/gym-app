@@ -57,7 +57,7 @@ export default function MontarComIA() {
   if (etapa.tipo === 'proposta') return <Proposta proposta={etapa.proposta} onCriar={() => criar(etapa.proposta)} onRefazer={() => setEtapa({ tipo: 'perfil' })} />;
 
   return (
-    <Tela titulo="Montar com IA" subtitulo="Uma especialista em treino monta a ficha; você revisa antes de salvar.">
+    <Tela sobrelinha="Nova ficha" titulo="Montar com IA" subtitulo="Uma especialista em treino monta a ficha; você revisa antes de salvar.">
       {etapa.tipo === 'erro' ? <Aviso texto={etapa.mensagem} /> : null}
 
       <Secao titulo="Objetivo">
@@ -107,7 +107,7 @@ function Proposta({ proposta, onCriar, onRefazer }: { proposta: PropostaFicha; o
   const volume = Object.entries(proposta.analise.volumeSemanal).sort((a, b) => b[1].series - a[1].series);
   return (
     <Tela titulo={proposta.nome}>
-      <Cartao style={{ borderLeftWidth: 3, borderLeftColor: cores.acento }}>
+      <Cartao>
         <View style={{ flexDirection: 'row', gap: espaco.s, alignItems: 'center' }}>
           <Ionicons name="sparkles" size={18} color={cores.acento} />
           <Text style={tipo.rotulo}>Proposta da especialista</Text>

@@ -1,21 +1,30 @@
+import { Manrope_400Regular } from '@expo-google-fonts/manrope/400Regular';
+import { Manrope_600SemiBold } from '@expo-google-fonts/manrope/600SemiBold';
+import { Manrope_700Bold } from '@expo-google-fonts/manrope/700Bold';
+import { Manrope_800ExtraBold } from '@expo-google-fonts/manrope/800ExtraBold';
+import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AppProvider } from '../aplicacao/contexto';
-import { cores } from '../ui/tema';
+import { RastreioProvider } from '../aplicacao/rastreio';
+import { cores, fonte } from '../ui/tema';
 
 export default function Raiz() {
+  // Sem esperar: se a fonte demorar ou falhar (offline), o texto aparece na fonte do sistema.
+  useFonts({ Manrope_400Regular, Manrope_600SemiBold, Manrope_700Bold, Manrope_800ExtraBold });
   return (
     <SafeAreaProvider>
       <AppProvider>
+        <RastreioProvider>
         <View style={{ flex: 1, backgroundColor: cores.fundo }}>
           <StatusBar style="light" />
           <Stack
             screenOptions={{
               headerStyle: { backgroundColor: cores.fundo },
               headerTintColor: cores.acento,
-              headerTitleStyle: { color: cores.texto, fontWeight: '600' },
+              headerTitleStyle: { color: cores.texto, fontFamily: fonte.forte },
               headerShadowVisible: false,
               contentStyle: { backgroundColor: cores.fundo },
               headerBackTitle: 'Voltar',
@@ -26,12 +35,16 @@ export default function Raiz() {
             <Stack.Screen name="catalogo" options={{ presentation: 'modal', title: 'Exercícios' }} />
             <Stack.Screen name="prescricao" options={{ presentation: 'modal', title: 'Prescrição' }} />
             <Stack.Screen name="execucao/[sessaoId]" options={{ headerShown: false, gestureEnabled: false }} />
+            <Stack.Screen name="corrida/gravar" options={{ title: '' }} />
+            <Stack.Screen name="corrida/manual" options={{ title: '' }} />
+            <Stack.Screen name="corrida/[corridaId]" options={{ title: '' }} />
             <Stack.Screen name="privacidade" options={{ title: '' }} />
             <Stack.Screen name="sessao/[sessaoId]" options={{ title: '' }} />
             <Stack.Screen name="exercicio" options={{ title: '' }} />
             <Stack.Screen name="ia" options={{ presentation: 'modal', title: '' }} />
           </Stack>
         </View>
+        </RastreioProvider>
       </AppProvider>
     </SafeAreaProvider>
   );

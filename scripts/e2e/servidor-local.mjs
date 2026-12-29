@@ -9,6 +9,12 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.wasm': 'applic
 
 createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');
+  // Sem API neste servidor: responde como um visitante sem login (senão o HTML do app passaria por uma sessão válida).
+  if (url.pathname.startsWith('/api/')) {
+    const sessao = url.pathname === '/api/auth/get-session';
+    res.writeHead(sessao ? 200 : 401, { 'Content-Type': 'application/json' }).end(sessao ? 'null' : '{"erro":"não autenticado"}');
+    return;
+  }
   let path = normalize(join(root, decodeURIComponent(url.pathname)));
   if (!path.startsWith(normalize(root))) { res.writeHead(403).end(); return; }
   try {

@@ -6,7 +6,7 @@ import { Text, View } from 'react-native';
 import { NOMES_GRUPOS } from '../../aplicacao/catalogo';
 import { dataCurta, duracaoSessao, kg, nomeDoTreino, tempo } from '../../aplicacao/consultas';
 import { useApp } from '../../aplicacao/contexto';
-import { Cartao, Chip, Linha, Secao, Separador, Tela, Vazio } from '../../ui/componentes';
+import { Cartao, Chip, Colunas, Linha, Secao, Separador, Tela, Vazio } from '../../ui/componentes';
 import { cores, espaco, raio, tipo } from '../../ui/tema';
 
 const FAIXA = { min: 10, max: 20 };
@@ -33,13 +33,16 @@ export default function Progresso() {
     .slice(0, 12);
 
   if (encerradas.length === 0 && Object.keys(progresso).length === 0) {
-    return <Tela titulo="Progresso"><Vazio icone="trending-up" titulo="Seu progresso aparece aqui" texto="Conclua o primeiro treino para ver volume semanal, recordes e histórico." /></Tela>;
+    return <Tela painel sobrelinha="Academia" titulo="Progresso"><Vazio icone="trending-up" titulo="Seu progresso aparece aqui" texto="Conclua o primeiro treino para ver volume semanal, recordes e histórico." /></Tela>;
   }
 
   const maxBarra = Math.max(FAIXA.max, ...Object.values(volume));
 
   return (
-    <Tela titulo="Progresso">
+    <Tela painel sobrelinha="Academia" titulo="Progresso">
+      <Colunas
+        principal={
+          <>
       <Secao titulo={`Volume semanal · ${semana.replace('-W', ' · semana ')}`} acao={
         <View style={{ flexDirection: 'row', gap: espaco.xs }}>
           <Chip texto="‹" onPress={() => setSemanasAtras((s) => s + 1)} />
@@ -57,9 +60,9 @@ export default function Progresso() {
                   <Text style={tipo.corpo}>{NOMES_GRUPOS[g] ?? g}</Text>
                   <Text style={[tipo.numero, { color: cor }]}>{a.series.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}</Text>
                 </View>
-                <View style={{ height: 6, borderRadius: raio.pilula, backgroundColor: cores.superficieElevada, overflow: 'hidden' }}>
+                <View style={{ height: 8, borderRadius: raio.pilula, backgroundColor: cores.superficieElevada, overflow: 'hidden' }}>
                   <View style={{ position: 'absolute', left: `${(FAIXA.min / maxBarra) * 100}%`, width: `${((FAIXA.max - FAIXA.min) / maxBarra) * 100}%`, top: 0, bottom: 0, backgroundColor: cores.acentoSuave }} />
-                  <View style={{ width: `${Math.min(100, (a.series / maxBarra) * 100)}%`, height: 6, borderRadius: raio.pilula, backgroundColor: a.status === 'dentro' ? cores.acento : cor }} />
+                  <View style={{ width: `${Math.min(100, (a.series / maxBarra) * 100)}%`, height: 8, borderRadius: raio.pilula, backgroundColor: a.status === 'dentro' ? cores.acento : cor }} />
                 </View>
               </View>
             );
@@ -67,6 +70,10 @@ export default function Progresso() {
         </Cartao>
       </Secao>
 
+          </>
+        }
+        lateral={
+          <>
       {destaques.length ? (
         <Secao titulo="Recordes">
           <Cartao style={{ paddingVertical: espaco.xs, gap: 0 }}>
@@ -100,6 +107,9 @@ export default function Progresso() {
           </Cartao>
         </Secao>
       ) : null}
+          </>
+        }
+      />
     </Tela>
   );
 }

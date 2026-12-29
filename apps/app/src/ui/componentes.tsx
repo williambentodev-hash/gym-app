@@ -2,9 +2,9 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import * as Haptics from 'expo-haptics';
 import type { ComponentProps, ReactNode } from 'react';
-import { Alert, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type StyleProp, type ViewStyle } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { alvoToque, cores, espaco, margemTela, raio, tipo } from './tema';
+import { Alert, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View, type StyleProp, type ViewStyle } from 'react-native';
+import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
+import { alvoToque, cores, espaco, fonte, largura, margemTela, quebra, raio, tipo } from './tema';
 
 export type NomeIcone = ComponentProps<typeof Ionicons>['name'];
 
@@ -31,15 +31,25 @@ export function vibrar(intensidade: 'leve' | 'sucesso' = 'leve') {
   else Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => undefined);
 }
 
-/** Tela com título grande (padrão iOS), rolagem e respiro. */
-export function Tela({ titulo, subtitulo, acao, children, rolar = true }: { titulo?: string; subtitulo?: string; acao?: ReactNode; children: ReactNode; rolar?: boolean }) {
+/** Largura da janela em classes: `media` = navegação no topo, `grande` = duas colunas. */
+export function useTamanho() {
+  const { width } = useWindowDimensions();
+  return { media: width >= quebra.media, grande: width >= quebra.grande };
+}
+
+/** Tela com cabeçalho (sobrelinha, título, ação), rolagem e largura máxima. `painel` usa a largura toda das abas. */
+export function Tela({ sobrelinha, titulo, subtitulo, acao, children, rolar = true, painel }: {
+  sobrelinha?: string; titulo?: string; subtitulo?: string; acao?: ReactNode; children: ReactNode; rolar?: boolean; painel?: boolean;
+}) {
+  const { media } = useTamanho();
   const conteudo = (
     <>
       {titulo ? (
         <View style={estilos.cabecalho}>
-          <View style={{ flex: 1 }}>
-            <Text style={tipo.tituloGrande}>{titulo}</Text>
-            {subtitulo ? <Text style={[tipo.apoio, { marginTop: 2 }]}>{subtitulo}</Text> : null}
+          <View style={{ flexGrow: 1, flexShrink: 1, flexBasis: 200, gap: espaco.xs }}>
+            {sobrelinha ? <Text style={tipo.sobrelinha}>{sobrelinha}</Text> : null}
+            <Text role="heading" style={[tipo.tituloGrande, !media && { fontSize: 28 }]}>{titulo}</Text>
+            {subtitulo ? <Text style={tipo.apoio}>{subtitulo}</Text> : null}
           </View>
           {acao}
         </View>
@@ -47,15 +57,75 @@ export function Tela({ titulo, subtitulo, acao, children, rolar = true }: { titu
       {children}
     </>
   );
+  const caixa = [estilos.conteudo, { maxWidth: painel ? largura.painel : largura.leitura }, media && { paddingTop: espaco.xxl }];
   return (
-    <SafeAreaView style={estilos.tela} edges={['top']}>
-      {rolar ? <ScrollView contentContainerStyle={estilos.conteudo} keyboardShouldPersistTaps="handled">{conteudo}</ScrollView> : <View style={[estilos.conteudo, { flex: 1 }]}>{conteudo}</View>}
-    </SafeAreaView>
+    <View style={estilos.tela}>
+      {rolar ? <ScrollView contentContainerStyle={caixa} keyboardShouldPersistTaps="handled">{conteudo}</ScrollView> : <View style={[caixa, { flex: 1 }]}>{conteudo}</View>}
+    </View>
+  );
+}
+
+/** Duas colunas em telas grandes (principal mais larga); uma embaixo da outra no celular. */
+export function Colunas({ principal, lateral }: { principal: ReactNode; lateral: ReactNode }) {
+  const { grande } = useTamanho();
+  return (
+    <View style={{ flexDirection: grande ? 'row' : 'column', gap: espaco.xl, alignItems: grande ? 'flex-start' : 'stretch' }}>
+      <View style={[{ gap: espaco.xl }, grande && { flex: 1.7, minWidth: 0 }]}>{principal}</View>
+      <View style={[{ gap: espaco.xl }, grande && { flex: 1, minWidth: 0 }]}>{lateral}</View>
+    </View>
+  );
+}
+
+/** Bloco de destaque do topo das abas: um número grande, um complemento e blocos menores. */
+export function Destaque({ rotulo, valor, unidade, children, blocos }: {
+  rotulo: string; valor: string; unidade?: string; children?: ReactNode; blocos?: Array<[titulo: string, valor: string]>;
+}) {
+  const { media, grande } = useTamanho();
+  return (
+    <View style={[estilos.destaque, media && { padding: 28 }, grande && { flexDirection: 'row', alignItems: 'center', gap: 40, padding: 36 }]}>
+      <Svg style={StyleSheet.absoluteFill} width="100%" height="100%" pointerEvents="none">
+        <Defs>
+          <RadialGradient id="brilho" cx="100%" cy="0%" rx="60%" ry="120%" fx="100%" fy="0%">
+            <Stop offset="0" stopColor={cores.acento} stopOpacity={0.2} />
+            <Stop offset="0.7" stopColor={cores.acento} stopOpacity={0} />
+          </RadialGradient>
+        </Defs>
+        <Rect width="100%" height="100%" fill="url(#brilho)" />
+      </Svg>
+      <View style={grande ? { minWidth: 240 } : undefined}>
+        <Text style={tipo.rotulo}>{rotulo}</Text>
+        <Text style={[tipo.numeroGrande, media && { fontSize: 56 }]}>
+          {valor}{unidade ? <Text style={{ fontSize: 24, color: cores.acento, letterSpacing: 0 }}> {unidade}</Text> : null}
+        </Text>
+      </View>
+      <View style={[{ gap: espaco.l }, grande && { flex: 1 }]}>
+        {children}
+        {blocos?.length ? (
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
+            {blocos.map(([t, v]) => (
+              <View key={t} style={estilos.bloco}>
+                <Text style={tipo.nota}>{t}</Text>
+                <Text style={[tipo.numero, { fontSize: 18 }]}>{v}</Text>
+              </View>
+            ))}
+          </View>
+        ) : null}
+      </View>
+    </View>
+  );
+}
+
+export function Medidor({ fracao, rotulo, cor = cores.acento }: { fracao: number; rotulo: string; cor?: string }) {
+  const pct = Math.round(Math.min(1, Math.max(0, fracao)) * 100);
+  return (
+    <View role="progressbar" accessibilityLabel={rotulo} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} style={estilos.trilho}>
+      <View style={{ width: `${pct}%`, height: '100%', borderRadius: raio.pilula, backgroundColor: cor }} />
+    </View>
   );
 }
 
 export function Cartao({ children, style, onPress, destaque }: { children: ReactNode; style?: StyleProp<ViewStyle>; onPress?: () => void; destaque?: boolean }) {
-  const base = [estilos.cartao, destaque && { backgroundColor: cores.superficieElevada, borderColor: cores.acento }, style];
+  const base = [estilos.cartao, destaque && { backgroundColor: cores.acentoSuave, borderColor: cores.acento }, style];
   if (!onPress) return <View style={base}>{children}</View>;
   return (
     <Pressable onPress={onPress} style={({ pressed }) => [base, pressed && { opacity: 0.7 }]}>
@@ -66,9 +136,10 @@ export function Cartao({ children, style, onPress, destaque }: { children: React
 
 export function Secao({ titulo, children, acao }: { titulo: string; children: ReactNode; acao?: ReactNode }) {
   return (
-    <View style={{ gap: espaco.s }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: espaco.xs }}>
-        <Text style={tipo.rotulo}>{titulo}</Text>
+    <View style={{ gap: espaco.m }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: espaco.m }}>
+        <Text role="heading" aria-level={2} style={[tipo.subtitulo, { flexShrink: 1 }]}>{titulo}</Text>
+        <View style={{ flex: 1, height: 1, backgroundColor: cores.separador }} />
         {acao}
       </View>
       {children}
@@ -81,7 +152,7 @@ type VarianteBotao = 'primario' | 'secundario' | 'fantasma' | 'perigo';
 export function Botao({ titulo, onPress, variante = 'primario', icone, desabilitado, compacto, style }: {
   titulo: string; onPress: () => void; variante?: VarianteBotao; icone?: NomeIcone; desabilitado?: boolean; compacto?: boolean; style?: StyleProp<ViewStyle>;
 }) {
-  const fundo = { primario: cores.acento, secundario: cores.superficieElevada, fantasma: 'transparent', perigo: 'transparent' }[variante];
+  const fundo = { primario: cores.acento, secundario: cores.superficie, fantasma: 'transparent', perigo: 'transparent' }[variante];
   const cor = { primario: cores.textoSobreAcento, secundario: cores.texto, fantasma: cores.acento, perigo: cores.erro }[variante];
   return (
     <Pressable
@@ -93,13 +164,14 @@ export function Botao({ titulo, onPress, variante = 'primario', icone, desabilit
       }}
       style={({ pressed }) => [
         estilos.botao,
-        compacto && { minHeight: 36, paddingHorizontal: espaco.m },
+        variante === 'secundario' && { borderColor: cores.separador },
+        compacto && { minHeight: 40, paddingHorizontal: espaco.l },
         { backgroundColor: pressed && variante === 'primario' ? cores.acentoPressionado : fundo, opacity: desabilitado ? 0.4 : pressed ? 0.85 : 1 },
         style,
       ]}
     >
       {icone ? <Ionicons name={icone} size={compacto ? 16 : 18} color={cor} /> : null}
-      <Text style={[tipo.destaque, { color: cor, fontSize: compacto ? 15 : 17 }]}>{titulo}</Text>
+      <Text style={[tipo.destaque, { color: cor, fontSize: compacto ? 14 : 15 }]}>{titulo}</Text>
     </Pressable>
   );
 }
@@ -115,8 +187,8 @@ export function BotaoIcone({ icone, onPress, cor = cores.textoSecundario, rotulo
 export function Chip({ texto, ativo, onPress, cor }: { texto: string; ativo?: boolean; onPress?: () => void; cor?: string }) {
   const corTexto = ativo ? cores.acento : (cor ?? cores.textoSecundario);
   return (
-    <Pressable onPress={onPress} disabled={!onPress} style={[estilos.chip, ativo && { backgroundColor: cores.acentoSuave, borderColor: cores.acento }]}>
-      <Text style={[tipo.nota, { color: corTexto, fontWeight: '600' }]}>{texto}</Text>
+    <Pressable onPress={onPress} disabled={!onPress} {...(onPress ? { role: 'button' as const, 'aria-pressed': !!ativo, hitSlop: 6 } : {})} style={[estilos.chip, ativo && { backgroundColor: cores.acentoSuave, borderColor: cores.acento }]}>
+      <Text style={[tipo.nota, { color: corTexto, fontFamily: fonte.media }]}>{texto}</Text>
     </Pressable>
   );
 }
@@ -135,7 +207,7 @@ export function Linha({ titulo, detalhe, direita, onPress, icone }: { titulo: st
   return onPress ? <Pressable onPress={onPress} style={({ pressed }) => pressed && { opacity: 0.6 }}>{corpo}</Pressable> : corpo;
 }
 
-export const Separador = () => <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: cores.separador, marginLeft: espaco.l }} />;
+export const Separador = () => <View style={{ height: 1, backgroundColor: cores.separador, }} />;
 
 /** Número grande com − / + (carga, repetições, tempo): o protagonista da tela de execução. */
 export function Ajustador({ rotulo, valor, onChange, passo, min = 0, max = 9999, formatar = String, sufixo }: {
@@ -148,7 +220,7 @@ export function Ajustador({ rotulo, valor, onChange, passo, min = 0, max = 9999,
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: espaco.xs }}>
         <Pressable accessibilityLabel={`diminuir ${rotulo}`} onPress={() => { vibrar(); ajustar(-passo); }} style={estilos.passo}><Ionicons name="remove" size={22} color={cores.texto} /></Pressable>
         <View style={{ minWidth: 64, flexShrink: 1, alignItems: 'center' }}>
-          <Text style={[tipo.numeroGrande, { fontSize: 40 }]} adjustsFontSizeToFit numberOfLines={1}>{formatar(valor)}</Text>
+          <Text style={[tipo.numeroGrande, { fontSize: 38 }]} adjustsFontSizeToFit numberOfLines={1}>{formatar(valor)}</Text>
           {sufixo ? <Text style={tipo.nota}>{sufixo}</Text> : null}
         </View>
         <Pressable accessibilityLabel={`aumentar ${rotulo}`} onPress={() => { vibrar(); ajustar(passo); }} style={estilos.passo}><Ionicons name="add" size={22} color={cores.texto} /></Pressable>
@@ -184,16 +256,19 @@ export function Aviso({ texto, tom = 'erro' }: { texto: string; tom?: 'erro' | '
 
 export const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: cores.fundo },
-  conteudo: { padding: margemTela, gap: espaco.xl, paddingBottom: 120 },
-  cabecalho: { flexDirection: 'row', alignItems: 'flex-end', gap: espaco.m, marginTop: espaco.s },
-  cartao: { backgroundColor: cores.superficie, borderRadius: raio.cartao, padding: espaco.l, gap: espaco.m, borderWidth: 1, borderColor: 'transparent' },
-  botao: { minHeight: alvoToque + 6, borderRadius: raio.botao, paddingHorizontal: espaco.xl, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: espaco.s },
+  conteudo: { width: '100%', alignSelf: 'center', padding: margemTela, gap: espaco.xl, paddingBottom: 64 },
+  cabecalho: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-end', gap: espaco.m },
+  destaque: { borderRadius: raio.destaque, padding: margemTela, gap: espaco.xl, backgroundColor: cores.superficieElevada, overflow: 'hidden' },
+  bloco: { flexGrow: 1, flexBasis: 96, minWidth: 0, paddingHorizontal: espaco.l, paddingVertical: espaco.m, borderRadius: raio.bloco, backgroundColor: 'rgba(255,255,255,0.06)' },
+  trilho: { height: 10, borderRadius: raio.pilula, backgroundColor: 'rgba(255,255,255,0.12)', overflow: 'hidden' },
+  cartao: { backgroundColor: cores.superficie, borderRadius: raio.cartao, padding: margemTela, gap: espaco.m, borderWidth: 1, borderColor: cores.separador },
+  botao: { minHeight: alvoToque + 4, borderRadius: raio.botao, borderWidth: 1, borderColor: 'transparent', paddingHorizontal: margemTela, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: espaco.s },
   botaoIcone: { width: alvoToque, height: alvoToque, borderRadius: raio.pilula, alignItems: 'center', justifyContent: 'center' },
-  chip: { paddingHorizontal: espaco.m, paddingVertical: 6, borderRadius: raio.pilula, backgroundColor: cores.superficieElevada, borderWidth: 1, borderColor: 'transparent' },
-  linha: { flexDirection: 'row', alignItems: 'center', gap: espaco.m, minHeight: alvoToque, paddingVertical: espaco.s },
+  chip: { paddingHorizontal: 14, paddingVertical: 7, borderRadius: raio.pilula, borderWidth: 1, borderColor: cores.separador },
+  linha: { flexDirection: 'row', alignItems: 'center', gap: espaco.m, minHeight: alvoToque, paddingVertical: espaco.m },
   ajustador: { alignItems: 'center', gap: espaco.xs, flex: 1 },
   passo: { width: 40, height: 40, borderRadius: raio.pilula, backgroundColor: cores.superficieElevada, alignItems: 'center', justifyContent: 'center' },
-  campo: { minHeight: alvoToque + 4, borderRadius: raio.botao, backgroundColor: cores.superficieElevada, color: cores.texto, paddingHorizontal: espaco.l, fontSize: 17 },
+  campo: { minHeight: alvoToque + 4, borderRadius: raio.botao, borderWidth: 1, borderColor: cores.separador, backgroundColor: cores.superficieElevada, color: cores.texto, paddingHorizontal: espaco.l, fontSize: 16, fontFamily: fonte.normal },
   vazioIcone: { width: 56, height: 56, borderRadius: raio.pilula, backgroundColor: cores.acentoSuave, alignItems: 'center', justifyContent: 'center' },
-  aviso: { flexDirection: 'row', gap: espaco.s, alignItems: 'center', padding: espaco.m, borderRadius: raio.botao, borderWidth: 1, backgroundColor: cores.superficie },
+  aviso: { flexDirection: 'row', gap: espaco.s, alignItems: 'center', padding: espaco.l, borderRadius: raio.bloco, borderWidth: 1, backgroundColor: cores.superficie },
 });

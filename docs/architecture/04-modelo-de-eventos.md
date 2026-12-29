@@ -87,6 +87,15 @@ Todos com `schemaVersion: 1`. O envelope (`eventId`, `deviceId`, `ocorridoEm`, `
 | `SessaoEncerradaPorInatividade` | `sessaoId, encerradaEm` | `eventId` **derivado** do `sessaoId` (ADR-0006, regra 8); `encerradaEm` = horário da última série |
 | `SessaoDescartada` | `sessaoId` | só com sessão em andamento |
 
+### Corrida ([ADR-0019](../adr/0019-corrida-com-gps.md))
+
+| Evento | Payload | Observação |
+|---|---|---|
+| `CorridaRegistrada` | `corridaId, origem: 'gps' \| 'manual', inicioEm, distanciaM, duracaoSeg, percurso?, titulo, esforco?, nota?` | `duracaoSeg` sem as pausas; `percurso` = um texto codificado por trecho contínuo |
+| `CorridaEditada` | `corridaId, titulo, esforco?, nota?` (inteiro, P4) | o que foi medido não muda |
+| `CorridaExcluida` | `corridaId` | |
+| `MetaCorridaDefinida` | `kmPorSemana` | 0 = sem meta |
+
 **Regra de imutabilidade da sessão** (01-dominio §8), aplicada no reducer: depois de `SessaoConcluida`, `SessaoEncerradaPorInatividade` ou `SessaoDescartada`, **qualquer** evento daquela sessão é no-op (P8).
 
 ## 4. Decisões de modelagem

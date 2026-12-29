@@ -17,7 +17,7 @@ import { useApp } from '../../aplicacao/contexto';
 import { novoId } from '../../aplicacao/motor';
 import { garantirMidia } from '../../infra/midias-offline';
 import { Ajustador, Aviso, avisar, Botao, BotaoIcone, Cartao, Chip, confirmar, vibrar } from '../../ui/componentes';
-import { cores, espaco, margemTela, raio, tipo } from '../../ui/tema';
+import { cores, espaco, fonte, largura, margemTela, raio, tipo } from '../../ui/tema';
 
 /** Volta para quem abriu a execução (abas); replace só se não houver histórico: replace empilharia abas duplicadas. */
 const sairDaExecucao = () => (router.canGoBack() ? router.back() : router.replace('/'));
@@ -114,7 +114,7 @@ export default function Execucao() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: cores.fundo }} edges={['top', 'bottom']}>
       {/* Cabeçalho */}
-      <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: margemTela, paddingVertical: espaco.s, gap: espaco.s }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: margemTela, paddingVertical: espaco.s, gap: espaco.s, width: '100%', maxWidth: largura.leitura, alignSelf: 'center' }}>
         <BotaoIcone icone="chevron-down" rotulo="Minimizar" onPress={() => router.back()} />
         <View style={{ flex: 1 }}>
           <Text style={tipo.destaque} numberOfLines={1}>{nomeDoTreino(estado, sessao.fichaId, sessao.treinoId)}</Text>
@@ -130,14 +130,14 @@ export default function Execucao() {
         showsHorizontalScrollIndicator={false}
         data={itens}
         keyExtractor={({ item }) => item.itemId}
-        style={{ flexGrow: 0, minHeight: 52 }}
+        style={{ flexGrow: 0, minHeight: 52, width: '100%', maxWidth: largura.leitura, alignSelf: 'center' }}
         contentContainerStyle={{ paddingHorizontal: margemTela, gap: espaco.s, paddingVertical: espaco.s, alignItems: 'center' }}
         renderItem={({ item: { item, bloco } }) => {
           const ativo = item.itemId === atual.item.itemId;
           const ok = concluido(sessao, item);
           return (
-            <Pressable onPress={() => setAtualId(item.itemId)} style={[{ paddingHorizontal: espaco.m, paddingVertical: espaco.s, borderRadius: raio.pilula, backgroundColor: ativo ? cores.acentoSuave : cores.superficie, borderWidth: 1, borderColor: ativo ? cores.acento : 'transparent', maxWidth: 200 }]}>
-              <Text style={[tipo.nota, { color: ativo ? cores.acento : ok ? cores.sucesso : cores.textoSecundario, fontWeight: '600' }]} numberOfLines={1}>
+            <Pressable onPress={() => setAtualId(item.itemId)} style={[{ paddingHorizontal: espaco.m, paddingVertical: espaco.s, borderRadius: raio.pilula, backgroundColor: ativo ? cores.acentoSuave : cores.superficie, borderWidth: 1, borderColor: ativo ? cores.acento : cores.separador, maxWidth: 200 }]}>
+              <Text style={[tipo.nota, { color: ativo ? cores.acento : ok ? cores.sucesso : cores.textoSecundario, fontFamily: fonte.media }]} numberOfLines={1}>
                 {item.pulado ? '⤼' : ok ? '✓' : `${feitas(sessao, item.itemId)}/${item.prescricao.series}`} {bloco.itens.length > 1 ? '⇄ ' : ''}{catalogo.porId.get(item.exercicioId)?.nome ?? 'Exercício'}
               </Text>
             </Pressable>
@@ -145,7 +145,7 @@ export default function Execucao() {
         }}
       />
 
-      <ScrollView contentContainerStyle={{ paddingHorizontal: margemTela, paddingBottom: 140, gap: espaco.l }} keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerStyle={{ paddingHorizontal: margemTela, paddingBottom: 140, gap: espaco.l, width: '100%', maxWidth: largura.leitura, alignSelf: 'center' }} keyboardShouldPersistTaps="handled">
         {recorde ? <Aviso tom="sucesso" texto={`Novo recorde! ${recorde}`} /> : null}
         {fimDescanso ? <Descanso restante={restante} onMais={() => setFimDescanso((f) => (f ?? Date.now()) + 15_000)} onPular={() => setFimDescanso(null)} /> : null}
 
@@ -264,7 +264,7 @@ function CartaoExercicio({ sessao, item, blocoItens, exercicio, sugestao, series
       </Cartao>
 
       {sugestao.tipo !== 'nao_aplicavel' ? (
-        <Cartao style={{ borderLeftWidth: 3, borderLeftColor: cores.acento }}>
+        <Cartao>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: espaco.s }}>
             <Ionicons name={sugestao.tipo === 'subir' ? 'trending-up' : sugestao.tipo === 'reduzir' ? 'trending-down' : 'sparkles'} size={20} color={cores.acento} />
             <Text style={[tipo.destaque, { flex: 1 }]}>
@@ -322,7 +322,7 @@ function CartaoExercicio({ sessao, item, blocoItens, exercicio, sugestao, series
           {series.map((s, i) => (
             <View key={s.serieId} style={{ flexDirection: 'row', alignItems: 'center', gap: espaco.m }}>
               <Text style={[tipo.numero, { width: 24, color: cores.textoTerciario }]}>{i + 1}</Text>
-              <Text style={[tipo.nota, { width: 22, fontWeight: '700', color: s.tipo === 'trabalho' ? cores.sucesso : s.tipo === 'drop' ? cores.acento : cores.textoTerciario }]}>
+              <Text style={[tipo.nota, { width: 22, fontFamily: fonte.forte, color: s.tipo === 'trabalho' ? cores.sucesso : s.tipo === 'drop' ? cores.acento : cores.textoTerciario }]}>
                 {s.tipo === 'trabalho' ? 'T' : s.tipo === 'drop' ? 'D' : 'A'}
               </Text>
               <Text style={[tipo.numero, { flex: 1 }]}>{resumoMedidas(s.medidas)}</Text>

@@ -33,7 +33,16 @@
       "expo-secure-store",
       "expo-image",
       "expo-router",
-      "expo-sharing"
+      "expo-sharing",
+      "expo-font",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "O Forja usa sua localização para medir distância, ritmo e percurso enquanto você grava uma corrida.",
+          "locationAlwaysPermission": false,
+          "locationAlwaysAndWhenInUsePermission": false
+        }
+      ]
     ],
     "extra": {
       "eas": {

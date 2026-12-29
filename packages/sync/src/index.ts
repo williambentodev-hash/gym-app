@@ -35,6 +35,19 @@ export interface SyncStore {
   todosOrdenados(): Promise<EventoLocal[]>;
 }
 
+/**
+ * Bytes máximos por push: folga sobre o limite de 1 MB do servidor (ADR-0014). Uma corrida com percurso tem ~12 KB,
+ * então muitas corridas feitas sem login não caberiam num lote de 500 eventos.
+ */
+export const LIMITE_LOTE_BYTES = 800_000;
+
+/** Maior prefixo do lote que cabe no limite (sempre ao menos 1 evento, para nunca travar a fila). */
+function caberNoLote(lote: EventoEnvelope[]): EventoEnvelope[] {
+  let bytes = 0;
+  const fim = lote.findIndex((e, i) => (bytes += JSON.stringify(e).length * 1.1) > LIMITE_LOTE_BYTES && i > 0);
+  return fim === -1 ? lote : lote.slice(0, fim);
+}
+
 /** Porta de transporte. Implementada com fetch autenticado no app e com um servidor falso nos testes. */
 export interface Transporte {
   push(req: PushRequest): Promise<PushResponse>;
@@ -79,12 +92,13 @@ export function criarMotorSync<S>(opcoes: OpcoesMotor<S>) {
     // 1. PUSH: envia pendentes em lotes. Reenviar após falha é seguro (idempotência por eventId).
     let enviados = 0;
     for (;;) {
-      const lote = await store.pendentes(LIMITE_LOTE);
-      if (lote.length === 0) break;
+      const pendentes = await store.pendentes(LIMITE_LOTE);
+      if (pendentes.length === 0) break;
+      const lote = caberNoLote(pendentes);
       const resp = await transporte.push({ eventos: lote });
       await store.confirmar(resp.aceitos);
       enviados += lote.length;
-      if (lote.length < LIMITE_LOTE) break;
+      if (lote.length === pendentes.length && pendentes.length < LIMITE_LOTE) break;
     }
 
     // 2. PULL: baixa tudo desde o cursor, inclusive os próprios eventos (inofensivo: aplicarRemotos é idempotente).

@@ -11,12 +11,15 @@
 | ~~Tokens OAuth do Google~~ | Credencial de terceiro | **Não guardados** (hook + migração 0002) | — |
 | Sessões (data, user agent, IP) | Pessoal (técnico) | D1 `session` | 60 dias (expiração) ou exclusão |
 | Fichas, treinos, séries, cargas | Pessoal; **potencialmente sensível** (saúde) | Aparelho (SQLite) + Durable Object do usuário | Até excluir a conta |
+| Corridas: distância, tempo, anotações ([ADR-0019](../adr/0019-corrida-com-gps.md)) | Pessoal; **potencialmente sensível** (saúde) | Idem | Até excluir a conta |
+| Percurso das corridas (posição, horário, altitude) | **Localização**: revela rotina e proximidade de casa | Idem; só se a pessoa escolher salvar | Até excluir a conta (excluir a corrida só a tira do app) |
+| Região exibida em "Ver no mapa" | Localização aproximada + IP | Pedido ao OpenStreetMap, só quando a pessoa toca | Não guardada pelo app |
 | Exercícios personalizados | Pessoal | Idem | Até excluir a conta |
 | `deviceId` (aleatório) | Técnico | Aparelho + nos eventos | Junto com os eventos |
 | Catálogo de exercícios | Público, não pessoal | Asset estático | — |
 | Perfil de treino enviado à IA (ADR-0015) | Pessoal; limitações podem ser **saúde** | Trânsito para o Workers AI (Cloudflare, já operadora) ou, se configurado, para a Anthropic; **não guardado** pelo app | Só durante a requisição |
 
-**Sobre "saúde":** carga e repetições não são, por si, dado de saúde, mas, com histórico, permitem inferências sobre condição física. **Tratamos como sensível** (art. 11) por precaução, e a arquitetura já favorece isso: isolamento por usuário, sem terceiros e com eliminação total.
+**Sobre "saúde":** carga e repetições não são, por si, dado de saúde, mas, com histórico, permitem inferências sobre condição física. **Tratamos como sensível** (art. 11) por precaução, e a arquitetura já favorece isso: isolamento por usuário, sem terceiros (exceto o mapa, a pedido) e com eliminação total.
 
 ## 2. Modelo de ameaças (STRIDE)
 
@@ -70,5 +73,6 @@ Fronteiras de confiança: **aparelho ↔ Worker** (internet) e **Worker ↔ Goog
 | CSP ausente na web | Expo web injeta estilos inline; CSP com nonce exige configuração própria | Antes de qualquer distribuição pública |
 | Rate limit aproximado (por localidade) | Proteção contra laço/abuso, não cota de cobrança | Se houver cobrança por uso |
 | Vulnerabilidade moderada em `minimatch` (via `@expo/fingerprint`, ferramenta de build) | Não vai para o app em produção | Atualização do Expo |
+| Percurso de corrida excluída continua no log | O log de eventos é imutável (ADR-0006); está declarado na política | Pedido de um usuário, ou apagamento seletivo no Durable Object |
 | Dados locais não criptografados à parte | Protegidos pelo sandbox do app e pelo bloqueio do aparelho | Se houver dado de saúde explícito (medidas, fotos) |
 | Exclusão não alcança outros aparelhos offline | O aparelho guarda sua cópia até sincronizar; o servidor responde 401 depois da exclusão | Mecanismo de "tombstone" quando houver mais usuários |

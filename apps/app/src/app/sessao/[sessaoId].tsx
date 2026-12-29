@@ -4,7 +4,7 @@ import { Text, View } from 'react-native';
 import { kg, nomeDoTreino, resumoMedidas, tempo, duracaoSessao } from '../../aplicacao/consultas';
 import { useApp } from '../../aplicacao/contexto';
 import { Cartao, Chip, Tela, Vazio } from '../../ui/componentes';
-import { cores, espaco, tipo } from '../../ui/tema';
+import { cores, espaco, fonte, tipo } from '../../ui/tema';
 
 export default function DetalheSessao() {
   const { sessaoId } = useLocalSearchParams<{ sessaoId: string }>();
@@ -18,7 +18,7 @@ export default function DetalheSessao() {
   const data = new Date(s.iniciadaEm).toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
 
   return (
-    <Tela titulo={nomeDoTreino(estado, s.fichaId, s.treinoId)} subtitulo={data.charAt(0).toUpperCase() + data.slice(1)}>
+    <Tela sobrelinha="Treino" titulo={nomeDoTreino(estado, s.fichaId, s.treinoId)} subtitulo={data.charAt(0).toUpperCase() + data.slice(1)}>
       <Stack.Screen options={{ title: '' }} />
       <Cartao style={{ flexDirection: 'row', justifyContent: 'space-around' }}>
         <Metrica titulo="Duração" valor={tempo(duracaoSessao(s))} />
@@ -41,7 +41,7 @@ export default function DetalheSessao() {
             {series.map((x, i) => (
               <View key={x.serieId} style={{ flexDirection: 'row', gap: espaco.m }}>
                 <Text style={[tipo.numero, { width: 22, color: cores.textoTerciario }]}>{i + 1}</Text>
-                <Text style={[tipo.nota, { width: 18, fontWeight: '700', color: x.tipo === 'trabalho' ? cores.sucesso : x.tipo === 'drop' ? cores.acento : cores.textoTerciario }]}>
+                <Text style={[tipo.nota, { width: 18, fontFamily: fonte.forte, color: x.tipo === 'trabalho' ? cores.sucesso : x.tipo === 'drop' ? cores.acento : cores.textoTerciario }]}>
                   {x.tipo === 'trabalho' ? 'T' : x.tipo === 'drop' ? 'D' : 'A'}
                 </Text>
                 <Text style={tipo.numero}>{resumoMedidas(x.medidas)}</Text>

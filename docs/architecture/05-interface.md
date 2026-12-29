@@ -7,13 +7,16 @@
 ```mermaid
 flowchart LR
     subgraph Abas
-        H[Hoje] --- F[Fichas] --- P[Progresso] --- C[Conta]
+        H[Hoje] --- F[Fichas] --- CO[Corrida] --- P[Progresso] --- C[Conta]
     end
     F --> E[Editor de ficha]
     E -->|modal| CAT[Seletor de exercícios]
     E -->|modal| PR[Prescrição]
     H -->|começar / continuar| X[Execução]
     X -->|modal: substituir| CAT
+    CO --> G[Gravar com GPS] --> D[Detalhe da corrida]
+    CO --> M[Registrar à mão] --> D
+    H -->|iniciar corrida| G
 ```
 
 | Tela | Contexto(s) | O que faz |
@@ -23,6 +26,8 @@ flowchart LR
 | **Seletor** | Catálogo | Busca sem acento, filtro por grupo, miniaturas; cria exercício personalizado; modo **substituir** na execução, filtrando pelo mesmo grupo |
 | **Prescrição** | Planejamento | Séries, faixa de reps, carga-alvo opcional, tempo, descanso, técnica, RIR-alvo, conforme a modalidade |
 | **Execução** | Execução + Orientação + Progresso | Sugestão de carga com motivo, rampa de aquecimento, registro por modalidade, tipos trabalho/aquecimento/drop, RIR, **regra do bi-set** (sem descanso no meio da volta), timer, detecção de recorde, resposta à sugestão, substituir/pular, concluir/descartar |
+| **Corrida** | Corrida | Semana vs. meta, últimas 8 semanas, recordes por distância, atividades com o percurso ([ADR-0019](../adr/0019-corrida-com-gps.md)) |
+| **Gravar / Detalhe** | Corrida | GPS com pausa e recuperação; parciais por km, subida, melhores trechos, mapa a pedido |
 | **Progresso** | Progresso + Orientação | Volume semanal por grupo vs. faixa 10–20, recordes (com 1RM estimado), histórico |
 | **Conta** | Identidade + Sync | Login Google, status da sincronização e pendentes; logout avisa se há dados não enviados (ADR-0008) |
 

@@ -45,6 +45,10 @@ function gerador(seed: number) {
       ['ExercicioSubstituido', () => ({ sessaoId: de(sessoes), itemId: 'i1', exercicioId: 'e2', modalidade: de(modalidades) })],
       ['SessaoConcluida', () => ({ sessaoId: de(sessoes) })],
       ['SessaoDescartada', () => ({ sessaoId: de(sessoes) })],
+      ['CorridaRegistrada', () => ({ corridaId: de(['c1', 'c2']), origem: 'manual', inicioEm: '2026-11-18T10:00:00Z', distanciaM: de([0, 5000]), duracaoSeg: 1500, titulo: 'C' })],
+      ['CorridaEditada', () => ({ corridaId: de(['c1', 'c2']), titulo: de(['', 'D']) })],
+      ['CorridaExcluida', () => ({ corridaId: de(['c1', 'c2']) })],
+      ['MetaCorridaDefinida', () => ({ kmPorSemana: de([-1, 0, 20]) })],
       ['Lixo', () => ({ qualquer: r() })], // tipo desconhecido
     ];
     const [type, payload] = de(tipos);
@@ -76,12 +80,23 @@ function verificarInvariantes(e: EstadoDominio) {
   }
 }
 
+// Corridas: só entram medidas válidas, e a chave é sempre o próprio ID.
+function verificarCorridas(e: EstadoDominio) {
+  expect(e.corrida.metaKmPorSemana).toBeGreaterThanOrEqual(0);
+  for (const [id, c] of Object.entries(e.corrida.corridas)) {
+    expect(c.corridaId).toBe(id);
+    expect(c.distanciaM).toBe(5000);
+    expect(c.titulo).not.toBe('');
+  }
+}
+
 describe('propriedade: reducer total e invariantes preservadas', () => {
   it.each(Array.from({ length: 200 }, (_, i) => i + 1))('seed %i', (seed) => {
     const proximo = gerador(seed);
     let estado = estadoInicialDominio;
     for (let i = 0; i < 300; i++) estado = reduzirDominio(estado, proximo());
     verificarInvariantes(estado);
+    verificarCorridas(estado);
   });
 
   it('sessão encerrada nunca muda depois (imutabilidade sob eventos aleatórios)', () => {

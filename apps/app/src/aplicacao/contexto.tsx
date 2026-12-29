@@ -11,6 +11,8 @@ import { iniciarNucleo, type Nucleo } from './motor';
 
 type StatusSync = { estado: 'ocioso' | 'sincronizando' | 'ok' | 'offline' | 'sem_login'; mensagem: string; pendentes: number; confirmados: number; em?: string };
 
+export type Rascunhos = { ler(chave: string): Promise<string | undefined>; gravar(chave: string, valor: string): Promise<void> };
+
 type Contexto = {
   pronto: boolean;
   estado: EstadoDominio;
@@ -21,6 +23,8 @@ type Contexto = {
   /** Executa a decisão de um comando. Devolve a mensagem de erro, ou null se gravou. */
   executar: (d: Decisao<{ type: string; payload: unknown }>) => Promise<string | null>;
   sincronizar: () => Promise<void>;
+  /** Rascunhos só deste aparelho (ex.: corrida em gravação); não sincronizam. */
+  rascunhos: Rascunhos;
   /** LGPD: apaga o banco local e recomeça com um vazio. */
   apagarDadosLocais: () => Promise<void>;
 };
@@ -149,11 +153,16 @@ export function AppProvider({ children }: { children: ReactNode }) {
     if (novo) setCatalogoGlobal(novo);
   }, [recarregar]);
 
+  const rascunhos = useMemo<Rascunhos>(() => ({
+    ler: async (chave) => nucleo.current?.store.meta.ler(`rascunho:${chave}`),
+    gravar: async (chave, valor) => nucleo.current?.store.meta.gravar(`rascunho:${chave}`, valor),
+  }), []);
+
   const catalogo = useMemo(() => montarCatalogo(catalogoGlobal, estado.catalogo), [catalogoGlobal, estado.catalogo]);
 
   const valor = useMemo<Contexto>(
-    () => ({ pronto, estado, catalogo, sync, deviceId: nucleo.current?.store.deviceId ?? '', logado, executar, sincronizar, apagarDadosLocais }),
-    [pronto, estado, catalogo, sync, logado, executar, sincronizar, apagarDadosLocais],
+    () => ({ pronto, estado, catalogo, sync, deviceId: nucleo.current?.store.deviceId ?? '', logado, executar, sincronizar, rascunhos, apagarDadosLocais }),
+    [pronto, estado, catalogo, sync, logado, executar, sincronizar, rascunhos, apagarDadosLocais],
   );
   if (erroFatal) {
     return (

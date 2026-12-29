@@ -1,15 +1,17 @@
 // Registro do catálogo de eventos v1 (ADR-0012) e interpretação de envelopes vindos do log.
 import type { z } from 'zod';
 import { EventosCatalogo, type EventoCatalogo } from './catalogo/index';
+import { EventosCorrida, type EventoCorrida } from './corrida/index';
 import { EventosExecucao, type EventoExecucao } from './execucao/index';
 import { EventosPlanejamento, type EventoPlanejamento } from './planejamento/index';
 
-export const ESQUEMAS_V1 = { ...EventosCatalogo, ...EventosPlanejamento, ...EventosExecucao } as const;
+export const ESQUEMAS_V1 = { ...EventosCatalogo, ...EventosPlanejamento, ...EventosExecucao, ...EventosCorrida } as const;
 export type TipoEvento = keyof typeof ESQUEMAS_V1;
-export type EventoDominio = EventoCatalogo | EventoPlanejamento | EventoExecucao;
+export type EventoDominio = EventoCatalogo | EventoPlanejamento | EventoExecucao | EventoCorrida;
 
 export const TIPOS_CATALOGO = new Set<string>(Object.keys(EventosCatalogo));
 export const TIPOS_PLANEJAMENTO = new Set<string>(Object.keys(EventosPlanejamento));
+export const TIPOS_CORRIDA = new Set<string>(Object.keys(EventosCorrida));
 export const TIPOS_EXECUCAO = new Set<string>(Object.keys(EventosExecucao));
 
 /** Upcasters (04-modelo-de-eventos, D5): convertem versões antigas para a atual na leitura. Vazio na v1. */

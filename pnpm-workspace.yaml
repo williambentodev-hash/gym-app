@@ -4,3 +4,8 @@ packages:
 allowBuilds:
   esbuild: true
   workerd: true
+# Correções de segurança em dependências transitivas (auditoria da CI). Remover quando Expo e react-native-svg atualizarem.
+overrides:
+  cross-spawn@7: ^7.1.1
+  node-forge@1: ^1.5.0
+  domutils@3: ^4.1.0

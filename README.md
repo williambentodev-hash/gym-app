@@ -1,6 +1,6 @@
 # Forja
 
-Aplicativo de treino e dieta (web + mobile), construído também como laboratório de arquitetura de soluções.
+Aplicativo de treino, corrida e dieta (web + mobile), construído também como laboratório de arquitetura de soluções.
 
 ## Estrutura
 
@@ -52,3 +52,5 @@ docs/
 | [0015](docs/adr/0015-ia-especialista-em-treino.md) | IA especialista em treino (Claude Opus 5.5): a IA propõe, o domínio decide | Aceito (provedor alterado pelo 0016) |
 | [0016](docs/adr/0016-ia-gratuita-workers-ai.md) | IA gratuita (Workers AI) com provedor por configuração, crítico determinístico e avaliação | Aceito |
 | [0017](docs/adr/0017-nome-e-marca-forja.md) | Nome e marca "Forja", com os identificadores técnicos preservados | Aceito |
+| [0018](docs/adr/0018-visual-de-familia-com-rumo-e-prumo.md) | Visual de família com o Rumo e o Prumo (nome e cores preservados) | Aceito |
+| [0019](docs/adr/0019-corrida-com-gps.md) | Corrida com GPS: contexto próprio, percurso no evento, mapa só a pedido | Aceito |
