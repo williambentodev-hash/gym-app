@@ -12,6 +12,8 @@ import { RastreioProvider } from '../aplicacao/rastreio';
 import { cores, fonte } from '../ui/tema';
 
 export default function Raiz() {
+  // No Android a fonte vai dentro do APK (plugin expo-font em app.json): carregada depois, o texto já desenhado
+  // ficava na fonte do sistema e saía cortado. Aqui ela é carregada para a web.
   // Sem esperar: se a fonte demorar ou falhar (offline), o texto aparece na fonte do sistema.
   useFonts({ Manrope_400Regular, Manrope_600SemiBold, Manrope_700Bold, Manrope_800ExtraBold });
   return (

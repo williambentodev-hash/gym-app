@@ -66,7 +66,7 @@ export function BarraInferior() {
               <View style={[estilos.abaIcone, ativa && { backgroundColor: cores.acentoSuave }]}>
                 <Ionicons name={ativa ? a.icone : (`${a.icone}-outline` as NomeIcone)} size={20} color={ativa ? cores.acento : cores.textoSecundario} />
               </View>
-              <Text style={{ fontFamily: fonte.media, fontSize: 11, color: ativa ? cores.texto : cores.textoSecundario }}>{a.titulo}</Text>
+              <Text numberOfLines={1} maxFontSizeMultiplier={1.15} style={{ alignSelf: 'stretch', textAlign: 'center', fontFamily: fonte.media, fontSize: 11, lineHeight: 16, color: ativa ? cores.texto : cores.textoSecundario }}>{a.titulo}</Text>
             </Pressable>
           </Link>
         );

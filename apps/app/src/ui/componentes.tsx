@@ -3,7 +3,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import * as Haptics from 'expo-haptics';
 import type { ComponentProps, ReactNode } from 'react';
 import { Alert, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View, type StyleProp, type ViewStyle } from 'react-native';
-import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { alvoToque, cores, espaco, fonte, largura, margemTela, quebra, raio, tipo } from './tema';
 
 export type NomeIcone = ComponentProps<typeof Ionicons>['name'];
@@ -42,6 +42,7 @@ export function Tela({ sobrelinha, titulo, subtitulo, acao, children, rolar = tr
   sobrelinha?: string; titulo?: string; subtitulo?: string; acao?: ReactNode; children: ReactNode; rolar?: boolean; painel?: boolean;
 }) {
   const { media } = useTamanho();
+  const { bottom } = useSafeAreaInsets();
   const conteudo = (
     <>
       {titulo ? (
@@ -57,7 +58,7 @@ export function Tela({ sobrelinha, titulo, subtitulo, acao, children, rolar = tr
       {children}
     </>
   );
-  const caixa = [estilos.conteudo, { maxWidth: painel ? largura.painel : largura.leitura }, media && { paddingTop: espaco.xxl }];
+  const caixa = [estilos.conteudo, { maxWidth: painel ? largura.painel : largura.leitura }, media && { paddingTop: espaco.xxl }, { paddingBottom: (rolar ? 64 : margemTela) + bottom }];
   return (
     <View style={estilos.tela}>
       {rolar ? <ScrollView contentContainerStyle={caixa} keyboardShouldPersistTaps="handled">{conteudo}</ScrollView> : <View style={[caixa, { flex: 1 }]}>{conteudo}</View>}
@@ -83,15 +84,6 @@ export function Destaque({ rotulo, valor, unidade, children, blocos }: {
   const { media, grande } = useTamanho();
   return (
     <View style={[estilos.destaque, media && { padding: 28 }, grande && { flexDirection: 'row', alignItems: 'center', gap: 40, padding: 36 }]}>
-      <Svg style={StyleSheet.absoluteFill} width="100%" height="100%" pointerEvents="none">
-        <Defs>
-          <RadialGradient id="brilho" cx="100%" cy="0%" rx="60%" ry="120%" fx="100%" fy="0%">
-            <Stop offset="0" stopColor={cores.acento} stopOpacity={0.2} />
-            <Stop offset="0.7" stopColor={cores.acento} stopOpacity={0} />
-          </RadialGradient>
-        </Defs>
-        <Rect width="100%" height="100%" fill="url(#brilho)" />
-      </Svg>
       <View style={grande ? { minWidth: 240 } : undefined}>
         <Text style={tipo.rotulo}>{rotulo}</Text>
         <Text style={[tipo.numeroGrande, media && { fontSize: 56 }]}>
@@ -258,7 +250,8 @@ export const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: cores.fundo },
   conteudo: { width: '100%', alignSelf: 'center', padding: margemTela, gap: espaco.xl, paddingBottom: 64 },
   cabecalho: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-end', gap: espaco.m },
-  destaque: { borderRadius: raio.destaque, padding: margemTela, gap: espaco.xl, backgroundColor: cores.superficieElevada, overflow: 'hidden' },
+  // O brilho é o fundo do próprio cartão: segue os cantos arredondados na web e no Android.
+  destaque: { backgroundImage: 'radial-gradient(60% 120% at 100% 0%, rgba(255,122,26,0.2) 0%, rgba(255,122,26,0) 70%)', borderRadius: raio.destaque, padding: margemTela, gap: espaco.xl, backgroundColor: cores.superficieElevada, overflow: 'hidden' },
   bloco: { flexGrow: 1, flexBasis: 96, minWidth: 0, paddingHorizontal: espaco.l, paddingVertical: espaco.m, borderRadius: raio.bloco, backgroundColor: 'rgba(255,255,255,0.06)' },
   trilho: { height: 10, borderRadius: raio.pilula, backgroundColor: 'rgba(255,255,255,0.12)', overflow: 'hidden' },
   cartao: { backgroundColor: cores.superficie, borderRadius: raio.cartao, padding: margemTela, gap: espaco.m, borderWidth: 1, borderColor: cores.separador },

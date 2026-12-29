@@ -1,0 +1,40 @@
+# Abre um APK num Android virtual e fotografa as telas: o E2E da CI só cobre a web.
+# Roda à mão (Actions > Telas no Android) ou ao enviar o branch teste-android. Não publica nada.
+name: Telas no Android
+on:
+  workflow_dispatch:
+    inputs:
+      apk: { description: Endereço do APK (EAS), required: true }
+  push:
+    branches: [teste-android]
+permissions:
+  contents: read
+jobs:
+  telas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      APK: ${{ inputs.apk || vars.APK_TESTE }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: Liberar aceleração (KVM)
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Baixar APK e Maestro
+        run: |
+          curl -fsSL -o app.apk "${APK:-$(cat apps/app/.maestro/apk.txt)}"
+          curl -fsSL https://get.maestro.mobile.dev | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          script: bash apps/app/.maestro/rodar.sh
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: telas
+          path: telas
