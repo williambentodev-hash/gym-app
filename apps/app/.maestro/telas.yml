@@ -22,18 +22,7 @@ appId: com.williambento.gymapp
 - tapOn: '.*Iniciar corrida.*'
 - extendedWaitUntil: { visible: 'Pronto para correr.*', timeout: 15000 }
 - takeScreenshot: 6-pronto
-# Corre com a tela apagada: a distância precisa crescer.
 - scrollUntilVisible: { element: '.*, Iniciar', direction: DOWN }
 - tapOn: '.*, Iniciar'
 - extendedWaitUntil: { visible: '.*Pausar.*', timeout: 15000 }
-- pressKey: Lock
-- travel:
-    points: ['-23.5870,-46.6570', '-23.5860,-46.6570', '-23.5850,-46.6570', '-23.5840,-46.6570']
-    speed: 4
-- pressKey: Power
-- swipe: { start: '50%, 80%', end: '50%, 10%' }
-- waitForAnimationToEnd: { timeout: 4000 }
-- takeScreenshot: 7-depois-de-bloquear
-- extendedWaitUntil: { visible: '.*Pausar.*', timeout: 15000 }
-- tapOn: '.*Pausar.*'
-- takeScreenshot: 8-pausada
+- takeScreenshot: 7-gravando

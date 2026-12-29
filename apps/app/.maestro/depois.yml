@@ -1,0 +1,8 @@
+appId: com.williambento.gymapp
+---
+- extendedWaitUntil: { visible: '.*Pausar.*', timeout: 20000 }
+- takeScreenshot: 8-tela-reacesa
+# 270 m simulados com a tela apagada: qualquer coisa abaixo de 200 m é falha.
+- assertVisible: '.*0,2[0-9].*'
+- tapOn: '.*Pausar.*'
+- takeScreenshot: 9-pausada

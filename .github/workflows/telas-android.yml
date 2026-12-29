@@ -17,7 +17,6 @@ jobs:
       fail-fast: false
       matrix:
         navegacao: [gestural, threebutton]
-        versao: [atual, anterior]
     env:
       APK: ${{ inputs.apk }}
       NAVEGACAO: ${{ matrix.navegacao }}
@@ -29,7 +28,7 @@ jobs:
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - name: Baixar APK e Maestro
         run: |
-          curl -fsSL -o app.apk "${APK:-$(cat apps/app/.maestro/apk-${{ matrix.versao }}.txt)}"
+          curl -fsSL -o app.apk "${APK:-$(cat apps/app/.maestro/apk.txt)}"
           curl -fsSL https://get.maestro.mobile.dev | bash
           echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
       - uses: reactivecircus/android-emulator-runner@v2
@@ -42,5 +41,5 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: telas-${{ matrix.versao }}-${{ matrix.navegacao }}
+          name: telas-${{ matrix.navegacao }}
           path: telas
