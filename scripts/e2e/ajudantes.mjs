@@ -118,6 +118,8 @@ export const elemento = async (seletor, timeout = 10000) => {
 export const campo = async (rotulo, valor, etiqueta = 'input') => {
   const el = await elemento(`${etiqueta}[aria-label="${rotulo}"]`);
   await el.click();
+  // selectTextOnFocus seleciona num setTimeout(0) após o foco: este, criado depois, só termina quando aquele já rodou.
+  await el.evaluate(() => new Promise((r) => setTimeout(r, 50)));
   await page.keyboard.down('Control');
   await page.keyboard.press('a');
   await page.keyboard.up('Control');
