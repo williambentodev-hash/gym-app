@@ -3,6 +3,7 @@ import { Manrope_600SemiBold } from '@expo-google-fonts/manrope/600SemiBold';
 import { Manrope_700Bold } from '@expo-google-fonts/manrope/700Bold';
 import { Manrope_800ExtraBold } from '@expo-google-fonts/manrope/800ExtraBold';
 import { useFonts } from 'expo-font';
+import { NavigationBar } from 'expo-navigation-bar';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { View } from 'react-native';
@@ -22,6 +23,8 @@ export default function Raiz() {
         <RastreioProvider>
         <View style={{ flex: 1, backgroundColor: cores.fundo }}>
           <StatusBar style="light" />
+          {/* Botões do Android claros sobre faixa escura; o padrão é uma faixa branca. */}
+          <NavigationBar style="light" />
           <Stack
             screenOptions={{
               headerStyle: { backgroundColor: cores.fundo },

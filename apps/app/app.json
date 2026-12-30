@@ -4,7 +4,7 @@
     "slug": "gym-app",
     "owner": "williambento",
     "scheme": "gymapp",
-    "version": "1.1.2",
+    "version": "1.1.3",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
@@ -56,6 +56,12 @@
           "locationAlwaysAndWhenInUsePermission": false,
           "isAndroidForegroundServiceEnabled": true,
           "androidForegroundServiceIcon": "./assets/android-icon-notificacao.png"
+        }
+      ],
+      [
+        "expo-navigation-bar",
+        {
+          "style": "light"
         }
       ]
     ],
