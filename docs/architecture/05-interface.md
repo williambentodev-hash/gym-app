@@ -7,7 +7,7 @@
 ```mermaid
 flowchart LR
     subgraph Abas
-        H[Hoje] --- F[Fichas] --- CO[Corrida] --- P[Progresso] --- C[Conta]
+        H[Hoje] --- F[Academia: Fichas / Progresso] --- CO[Corrida] --- R[Refeições]
     end
     F --> E[Editor de ficha]
     E -->|modal| CAT[Seletor de exercícios]
@@ -17,6 +17,9 @@ flowchart LR
     CO --> G[Gravar com GPS] --> D[Detalhe da corrida]
     CO --> M[Registrar à mão] --> D
     H -->|iniciar corrida| G
+    R --> RE[Registrar / editar refeição]
+    H -->|registrar refeição| RE
+    Topo -->|canto superior direito| C[Conta]
 ```
 
 | Tela | Contexto(s) | O que faz |
@@ -28,6 +31,8 @@ flowchart LR
 | **Execução** | Execução + Orientação + Progresso | Sugestão de carga com motivo, rampa de aquecimento, registro por modalidade, tipos trabalho/aquecimento/drop, RIR, **regra do bi-set** (sem descanso no meio da volta), timer, detecção de recorde, resposta à sugestão, substituir/pular, concluir/descartar |
 | **Corrida** | Corrida | Semana vs. meta, últimas 8 semanas, recordes por distância, atividades com o percurso ([ADR-0019](../adr/0019-corrida-com-gps.md)) |
 | **Gravar / Detalhe** | Corrida | GPS com pausa e recuperação; parciais por km, subida, melhores trechos, mapa a pedido |
+| **Refeições** | Nutrição | Calorias e nutrientes do dia vs. meta, navegação por dia, últimos 7 dias ([ADR-0021](../adr/0021-refeicoes-com-estimativa-por-foto.md)) |
+| **Registrar refeição** | Nutrição | Busca na tabela com o peso, estimativa por foto ou descrição, valores do rótulo, corrigir, trocar, repetir |
 | **Progresso** | Progresso + Orientação | Volume semanal por grupo vs. faixa 10–20, recordes (com 1RM estimado), histórico |
 | **Conta** | Identidade + Sync | Login Google, status da sincronização e pendentes; logout avisa se há dados não enviados (ADR-0008) |
 

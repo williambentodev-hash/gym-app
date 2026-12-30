@@ -4,18 +4,29 @@ appId: com.williambento.gymapp
 - launchApp:
     clearState: true
     permissions: { all: allow }
-- extendedWaitUntil: { visible: '.*, Progresso', timeout: 60000 }
+- extendedWaitUntil: { visible: '.*, Academia', timeout: 60000 }
 - waitForAnimationToEnd: { timeout: 5000 }
 - takeScreenshot: 1-hoje
-- tapOn: '.*, Fichas'
+- tapOn: '.*, Academia'
 - waitForAnimationToEnd: { timeout: 3000 }
 - takeScreenshot: 2-fichas
-- tapOn: '.*, Progresso'
+- tapOn: 'Progresso'
 - waitForAnimationToEnd: { timeout: 3000 }
 - takeScreenshot: 3-progresso
-- tapOn: '.*, Conta'
+- tapOn: 'Conta'
 - waitForAnimationToEnd: { timeout: 3000 }
 - takeScreenshot: 4-conta
+- tapOn: '.*, Refeições'
+- waitForAnimationToEnd: { timeout: 3000 }
+- takeScreenshot: 4b-refeicoes
+- tapOn: '.*, Estimar por foto'
+- extendedWaitUntil: { visible: 'Não pesou.*', timeout: 15000 }
+- takeScreenshot: 4c-refeicao-foto
+- tapOn: '.*, Escolher foto'
+- waitForAnimationToEnd: { timeout: 6000 }
+- takeScreenshot: 4d-seletor-de-foto
+- back
+- back
 - tapOn: '.*, Corrida'
 - extendedWaitUntil: { visible: '.*Iniciar corrida.*', timeout: 15000 }
 - takeScreenshot: 5-corrida

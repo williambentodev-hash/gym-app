@@ -7,6 +7,7 @@ import { NOMES_GRUPOS } from '../../aplicacao/catalogo';
 import { dataCurta, duracaoSessao, kg, nomeDoTreino, tempo } from '../../aplicacao/consultas';
 import { useApp } from '../../aplicacao/contexto';
 import { Cartao, Chip, Colunas, Linha, Secao, Separador, Tela, Vazio } from '../../ui/componentes';
+import { PartesAcademia } from '../../ui/navegacao';
 import { cores, espaco, raio, tipo } from '../../ui/tema';
 
 const FAIXA = { min: 10, max: 20 };
@@ -33,13 +34,14 @@ export default function Progresso() {
     .slice(0, 12);
 
   if (encerradas.length === 0 && Object.keys(progresso).length === 0) {
-    return <Tela painel sobrelinha="Academia" titulo="Progresso"><Vazio icone="trending-up" titulo="Seu progresso aparece aqui" texto="Conclua o primeiro treino para ver volume semanal, recordes e histórico." /></Tela>;
+    return <Tela painel sobrelinha="Academia" titulo="Progresso"><PartesAcademia /><Vazio icone="trending-up" titulo="Seu progresso aparece aqui" texto="Conclua o primeiro treino para ver volume semanal, recordes e histórico." /></Tela>;
   }
 
   const maxBarra = Math.max(FAIXA.max, ...Object.values(volume));
 
   return (
     <Tela painel sobrelinha="Academia" titulo="Progresso">
+      <PartesAcademia />
       <Colunas
         principal={
           <>

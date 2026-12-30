@@ -1,5 +1,5 @@
 // E2E da corrida (ADR-0019): registro à mão, GPS simulado, pausa, recuperação, parciais, mapa e painel.
-import { aba, capturado, clicar, conferirAbas, page, passo, reabrir, terminar, ver } from './ajudantes.mjs';
+import { aba, campo, capturado, clicar, conferirAbas, page, passo, reabrir, terminar, textoDaTela, ver } from './ajudantes.mjs';
 
 let metros = 0;
 /** Corre `total` metros para o nordeste, a ~3 m/s no relógio do app. */
@@ -12,12 +12,6 @@ const correr = async (total) => {
     await new Promise((f) => setTimeout(f, 25));
   }
 };
-const campo = async (rotulo, valor) => {
-  const el = await page.waitForSelector(`input[aria-label="${rotulo}"]`, { visible: true, timeout: 10000 });
-  await el.click({ clickCount: 3 });
-  await el.type(valor);
-};
-const textoDaTela = () => page.evaluate(() => document.body.innerText);
 
 await passo('Corrida: registra à mão e valida os campos', async () => {
   await reabrir();

@@ -53,7 +53,7 @@ Números sempre com **algarismos tabulares** (`fontVariant: ['tabular-nums']`), 
 - Grade de **4 pt**: 4, 8, 12, 16, 24, 32. Margem lateral das telas: 20.
 - Raios: **28** (bloco de destaque), **24** (cartões), **18** (blocos internos), **12** (botões e campos), **999** (pílulas).
 - Cartões com borda fina (`separador`), sem sombra.
-- Navegação: barra inferior até 640 px; marca e pílulas no topo a partir daí.
+- Navegação: barra inferior até 640 px, com **no máximo quatro itens**; marca e pílulas no topo a partir daí. Conta sempre no canto superior direito. Partes de uma mesma área (Fichas e Progresso) são trocadas por um seletor no topo da tela.
 - Largura máxima: 1152 nas abas (duas colunas a partir de 1024), 720 em leitura e formulários.
 
 ## Movimento

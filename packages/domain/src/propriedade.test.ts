@@ -49,6 +49,9 @@ function gerador(seed: number) {
       ['CorridaEditada', () => ({ corridaId: de(['c1', 'c2']), titulo: de(['', 'D']) })],
       ['CorridaExcluida', () => ({ corridaId: de(['c1', 'c2']) })],
       ['MetaCorridaDefinida', () => ({ kmPorSemana: de([-1, 0, 20]) })],
+      ...(['RefeicaoRegistrada', 'RefeicaoEditada'] as const).map((tipoEvento) => [tipoEvento, () => ({ refeicaoId: de(['r1', 'r2']), em: '2026-11-18T12:00:00Z', tipo: 'almoco', itens: de([[], [{ nome: 'Arroz', gramas: de([0, 150]), kcal: 192, proteinaG: 4, carboidratoG: 42, gorduraG: 0 }]]) })] as [string, () => unknown]),
+      ['RefeicaoExcluida', () => ({ refeicaoId: de(['r1', 'r2']) })],
+      ['MetaNutricaoDefinida', () => ({ kcalPorDia: de([-1, 0, 2000]), proteinaPorDiaG: 100 })],
       ['Lixo', () => ({ qualquer: r() })], // tipo desconhecido
     ];
     const [type, payload] = de(tipos);
@@ -90,6 +93,15 @@ function verificarCorridas(e: EstadoDominio) {
   }
 }
 
+// Refeições: nunca vazias nem sem peso, e a chave é sempre o próprio ID.
+function verificarRefeicoes(e: EstadoDominio) {
+  expect(e.nutricao.meta.kcalPorDia).toBeGreaterThanOrEqual(0);
+  for (const [id, r] of Object.entries(e.nutricao.refeicoes)) {
+    expect(r.refeicaoId).toBe(id);
+    expect(r.itens.map((i) => i.gramas)).toEqual([150]);
+  }
+}
+
 describe('propriedade: reducer total e invariantes preservadas', () => {
   it.each(Array.from({ length: 200 }, (_, i) => i + 1))('seed %i', (seed) => {
     const proximo = gerador(seed);
@@ -97,6 +109,7 @@ describe('propriedade: reducer total e invariantes preservadas', () => {
     for (let i = 0; i < 300; i++) estado = reduzirDominio(estado, proximo());
     verificarInvariantes(estado);
     verificarCorridas(estado);
+    verificarRefeicoes(estado);
   });
 
   it('sessão encerrada nunca muda depois (imutabilidade sob eventos aleatórios)', () => {

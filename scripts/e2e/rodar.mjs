@@ -17,6 +17,6 @@ const rodar = (arquivo) => new Promise((resolve) => {
   p.stderr.on('data', (d) => (texto += d));
   p.on('exit', (codigo) => { console.log(`\n${arquivo}\n${texto}`); resolve(codigo ?? 1); });
 });
-const codigo = Math.max(...(await Promise.all(['./fluxo-principal.mjs', './fluxo-corrida.mjs'].map(rodar))));
+const codigo = Math.max(...(await Promise.all(['./fluxo-principal.mjs', './fluxo-corrida.mjs', './fluxo-refeicao.mjs'].map(rodar))));
 servidor.kill();
 process.exit(codigo);

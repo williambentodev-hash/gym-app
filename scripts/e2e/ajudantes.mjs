@@ -18,7 +18,7 @@ page.on('dialog', (d) => d.accept()); // confirmações (window.confirm)
 // IA (ADR-0015): o E2E NÃO chama o modelo (custo e não determinismo). A rota é interceptada e devolve uma
 // proposta fixa; o teste cobre prévia + criação via comandos e confere o que o app ENVIARIA à IA.
 export const CAMPOS_PERFIL = new Set(['objetivo', 'diasPorSemana', 'minutosPorTreino', 'nivel', 'local', 'prioridades', 'limitacoes', 'observacoes']);
-export const capturado = { perfil: null, blocosDeMapa: 0 };
+export const capturado = { perfil: null, refeicao: null, blocosDeMapa: 0 };
 const PROPOSTA_FIXA = {
   nome: 'Hipertrofia — Superior/Inferior 4x',
   resumo: 'Divisão superior/inferior repetida duas vezes por semana, com compostos primeiro.',
@@ -38,6 +38,10 @@ const PROPOSTA_FIXA = {
   recomendacoes: ['Suba a carga quando fizer o topo da faixa em todas as séries com RIR ≥ 1.'],
   analise: { volumeSemanal: { peito: { series: 6, status: 'abaixo' }, quadriceps: { series: 8, status: 'abaixo' } }, minutosEstimadosPorTreino: [22, 25], avisos: [] },
 };
+const ESTIMATIVA_FIXA = { itens: [
+  { nome: 'Arroz branco', gramas: 160, minimo: 120, maximo: 200, alimentoId: 'taco:3', por100g: { kcal: 128, proteinaG: 2.5, carboidratoG: 28.1, gorduraG: 0.2 } },
+  { nome: 'Farofa da casa', gramas: 40, minimo: 25, maximo: 60, por100g: { kcal: 400, proteinaG: 5, carboidratoG: 60, gorduraG: 15 } },
+] };
 const PIXEL = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
 // Relógio adiantável: a corrida de 1,2 km é gravada em segundos, com velocidade realista para o app.
 await page.evaluateOnNewDocument(() => {
@@ -53,6 +57,10 @@ page.on('request', (req) => {
     capturado.perfil = JSON.parse(req.postData() ?? '{}');
     return req.respond({ status: 200, contentType: 'application/json', body: JSON.stringify(PROPOSTA_FIXA) });
   }
+  if (req.url().includes('/api/ia/estimar-refeicao')) {
+    capturado.refeicao = JSON.parse(req.postData() ?? '{}');
+    return req.respond({ status: 200, contentType: 'application/json', body: JSON.stringify(ESTIMATIVA_FIXA) });
+  }
   // Mapa (ADR-0019): nenhum pedido sai para o OpenStreetMap no teste.
   if (req.url().includes('tile.openstreetmap.org')) {
     capturado.blocosDeMapa++;
@@ -67,27 +75,28 @@ export const passo = async (nome, fn) => {
     console.log('✗', nome, '→', String(e).slice(0, 200));
     console.log('  tela:', (await page.evaluate(() => document.body.innerText)).replace(/\s+/g, ' ').slice(0, 400));
     console.log('  erros:', erros.slice(0, 5));
-    await page.screenshot({ path: process.argv[3] + '/falha-' + (process.argv[1].includes('corrida') ? 'corrida' : 'academia') + '.png' });
+    await page.screenshot({ path: process.argv[3] + '/falha-' + /fluxo-(\w+)/.exec(process.argv[1])[1] + '.png' });
     await browser.close(); process.exit(1);
   }
 };
 // As abas mantêm telas montadas por trás da atual: o mesmo texto pode existir numa tela invisível.
 // Por isso os ajudantes procuram, entre TODAS as ocorrências, a primeira realmente visível (checkVisibility).
+const estaNoTopo = (el) => el
+  .evaluate((e) => {
+    if (!e.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })) return false;
+    e.scrollIntoView({ block: 'center' });
+    const r = e.getBoundingClientRect();
+    if (r.width === 0 || r.height === 0) return false;
+    // Telas de abas inativas podem estar "visíveis" para o CSS, mas cobertas pela aba atual.
+    const topo = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+    return !!topo && (e.contains(topo) || topo.contains(e));
+  })
+  .catch(() => false);
 export const visivel = async (texto, timeout = 15000) => {
   const limite = Date.now() + timeout;
   while (Date.now() < limite) {
     for (const el of await page.$$(`::-p-text(${texto})`)) {
-      // Visível E no topo: telas de abas inativas podem estar "visíveis" para o CSS, mas cobertas pela aba atual.
-      const noTopo = await el
-        .evaluate((e) => {
-          if (!e.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })) return false;
-          e.scrollIntoView({ block: 'center' });
-          const r = e.getBoundingClientRect();
-          if (r.width === 0 || r.height === 0) return false;
-          const topo = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
-          return !!topo && (e.contains(topo) || topo.contains(e));
-        })
-        .catch(() => false);
+      const noTopo = await estaNoTopo(el);
       if (noTopo) return el;
     }
     await new Promise((r) => setTimeout(r, 200));
@@ -100,7 +109,28 @@ export const clicar = async (texto, timeout = 15000) => {
     catch (e) { if (i >= 3 || !/detached|not clickable/i.test(String(e))) throw e; await new Promise((r) => setTimeout(r, 300)); }
   }
 };
-export const aba = async (nome) => { const el = await page.waitForSelector('a[role=tab][href="/' + nome.toLowerCase() + '"]', { timeout: 10000 }); await el.click(); };
+/** Primeiro elemento VISÍVEL do seletor (as abas mantêm telas montadas por trás da atual). */
+export const elemento = async (seletor, timeout = 10000) => {
+  for (const limite = Date.now() + timeout; Date.now() < limite; await new Promise((r) => setTimeout(r, 100)))
+    for (const el of await page.$$(seletor)) if (await estaNoTopo(el)) return el;
+  throw new Error(`elemento visível não encontrado: ${seletor}`);
+};
+export const campo = async (rotulo, valor, etiqueta = 'input') => {
+  const el = await elemento(`${etiqueta}[aria-label="${rotulo}"]`);
+  await el.click();
+  await page.keyboard.down('Control');
+  await page.keyboard.press('a');
+  await page.keyboard.up('Control');
+  await el.type(valor);
+  const ficou = await el.evaluate((e) => e.value);
+  if (ficou !== valor) throw new Error(`campo ${rotulo}: digitei "${valor}" e ficou "${ficou}"`);
+};
+export const textoDaTela = () => page.evaluate(() => document.body.innerText);
+/** Progresso fica dentro da Academia: primeiro a aba, depois a parte. */
+export const aba = async (nome) => {
+  if (nome === 'Progresso') await aba('Fichas');
+  await (await elemento(`a[href="/${nome === 'Hoje' ? '' : nome.toLowerCase()}"]`)).click();
+};
 export const ver = (texto, timeout = 15000) => visivel(texto, timeout);
 
 // Todas as abas no celular e no computador, para conferência visual.
@@ -108,9 +138,8 @@ export const conferirAbas = (prefixo) => passo('abas cabem na tela no celular e 
   for (const [nome, viewport] of [['celular', { width: 375, height: 812 }], ['computador', { width: 1280, height: 900 }]]) {
     await page.setViewport(viewport);
     await new Promise((f) => setTimeout(f, 500)); // a navegação troca de lugar (barra inferior ↔ topo)
-    for (const a of ['Fichas', 'Corrida', 'Progresso', 'Conta', 'Hoje']) {
-      if (a === 'Hoje') await (await page.waitForSelector('a[role=tab][href="/"]', { visible: true })).click();
-      else await aba(a);
+    for (const a of ['Fichas', 'Corrida', 'Refeicoes', 'Progresso', 'Conta', 'Hoje']) {
+      await aba(a);
       await new Promise((f) => setTimeout(f, 400));
       const sobra = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       if (sobra > 0) throw new Error(`${a} (${nome}) estoura a largura em ${sobra}px`);

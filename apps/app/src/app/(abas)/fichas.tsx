@@ -8,6 +8,7 @@ import { encadear } from '../../aplicacao/consultas';
 import { useApp } from '../../aplicacao/contexto';
 import { novoId } from '../../aplicacao/motor';
 import { avisar, Botao, Campo, Cartao, Chip, Colunas, Linha, Secao, Separador, Tela, Vazio } from '../../ui/componentes';
+import { PartesAcademia } from '../../ui/navegacao';
 import { cores, espaco, tipo } from '../../ui/tema';
 
 export default function Fichas() {
@@ -40,6 +41,7 @@ export default function Fichas() {
 
   return (
     <Tela painel sobrelinha="Academia" titulo="Fichas">
+      <PartesAcademia />
       <Colunas
         principal={
           <>

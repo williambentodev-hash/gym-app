@@ -11,7 +11,7 @@ export async function pedirProposta(perfil: PerfilTreino): Promise<PropostaFicha
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(perfil),
   });
-  if (r.status === 401) throw new Error('Entre com sua conta (aba Conta) para usar a IA.');
+  if (r.status === 401) throw new Error('Entre com sua conta para usar a IA.');
   if (r.status === 429) throw new Error('Muitos pedidos seguidos. Aguarde um minuto e tente de novo.');
   const corpo = (await r.json().catch(() => null)) as unknown;
   if (!r.ok) throw new Error((corpo as { erro?: string } | null)?.erro ?? `erro ${r.status}`);

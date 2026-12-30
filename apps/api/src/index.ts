@@ -2,8 +2,9 @@
 import { Hono } from 'hono';
 import { createMiddleware } from 'hono/factory';
 import { secureHeaders } from 'hono/secure-headers';
-import { Catalogo, PerfilTreino, PullQuery, PushRequest } from '@gym/contracts';
+import { Catalogo, PedidoEstimativa, PerfilTreino, PullQuery, PushRequest } from '@gym/contracts';
 import { createAuth, type AuthEnv } from './auth';
+import { estimarRefeicao } from './ia/refeicao';
 import { ErroIA, gerarProposta } from './ia/servico';
 
 export { UserStore } from './infra/user-store';
@@ -149,6 +150,19 @@ app.post('/api/ia/sugerir-ficha', limitarTamanho, async (c) => {
     if (e instanceof ErroIA) return c.json({ erro: e.message }, e.status);
     console.error(JSON.stringify({ evento: 'ia_erro', erro: String(e) }));
     return c.json({ erro: 'erro inesperado ao gerar a ficha' }, 500);
+  }
+});
+
+/** Estimativa de refeição (ADR-0021): foto e descrição só passam por aqui, não são guardadas. */
+app.post('/api/ia/estimar-refeicao', limitarTamanho, async (c) => {
+  const pedido = PedidoEstimativa.safeParse(await c.req.json().catch(() => null));
+  if (!pedido.success) return c.json({ erro: pedido.error.issues[0]?.message ?? 'pedido inválido' }, 400);
+  try {
+    return c.json(await estimarRefeicao(c.env.AI, pedido.data));
+  } catch (e) {
+    if (e instanceof ErroIA) return c.json({ erro: e.message }, e.status);
+    console.error(JSON.stringify({ evento: 'ia_erro', erro: String(e).slice(0, 300) }));
+    return c.json({ erro: 'erro inesperado ao estimar a refeição' }, 500);
   }
 });
 

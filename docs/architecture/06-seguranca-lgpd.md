@@ -14,6 +14,8 @@
 | Corridas: distância, tempo, anotações ([ADR-0019](../adr/0019-corrida-com-gps.md)) | Pessoal; **potencialmente sensível** (saúde) | Idem | Até excluir a conta |
 | Percurso das corridas (posição, horário, altitude) | **Localização**: revela rotina e proximidade de casa | Idem; só se a pessoa escolher salvar | Até excluir a conta (excluir a corrida só a tira do app) |
 | Região exibida em "Ver no mapa" | Localização aproximada + IP | Pedido ao OpenStreetMap, só quando a pessoa toca | Não guardada pelo app |
+| Refeições: alimentos, pesos, calorias ([ADR-0021](../adr/0021-refeicoes-com-estimativa-por-foto.md)) | Pessoal; **potencialmente sensível** (saúde) | Idem | Até excluir a conta (excluir a refeição só a tira do app) |
+| Foto e descrição do prato | Pessoal; a foto pode mostrar o ambiente | Trânsito para o Workers AI (Cloudflare, já operadora), sem metadados; **não guardadas** pelo app nem registradas em log | Só durante a requisição |
 | Exercícios personalizados | Pessoal | Idem | Até excluir a conta |
 | `deviceId` (aleatório) | Técnico | Aparelho + nos eventos | Junto com os eventos |
 | Catálogo de exercícios | Público, não pessoal | Asset estático | — |

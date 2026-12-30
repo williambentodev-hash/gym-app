@@ -1,5 +1,5 @@
 // Hoje (01-dominio §6, "Hoje"): treino em andamento + próximo treino de cada ficha ativa (rotação).
-import { corridasRecentes, inicioDaSemana, iniciarSessao, semanasDeCorrida, sessaoEmAndamento, type Ficha, type Treino } from '@gym/domain';
+import { corridasRecentes, totalDoDia, inicioDaSemana, iniciarSessao, semanasDeCorrida, sessaoEmAndamento, type Ficha, type Treino } from '@gym/domain';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
@@ -8,6 +8,7 @@ import { garantirMidia } from '../../infra/midias-offline';
 import { dataCurta, duracaoSessao, nomeDoTreino, proximoTreino, snapshotDoTreino, tempo, ultimaSessaoDoTreino } from '../../aplicacao/consultas';
 import { km, quando, ritmoMedio } from '../../aplicacao/corrida';
 import { novoId } from '../../aplicacao/motor';
+import { kcal } from '../../aplicacao/refeicao';
 import { useRastreio } from '../../aplicacao/rastreio';
 import { avisar, Botao, Cartao, Chip, Colunas, Destaque, Linha, Medidor, Secao, Tela, Vazio } from '../../ui/componentes';
 import { cores, espaco, tipo } from '../../ui/tema';
@@ -24,6 +25,8 @@ export default function Hoje() {
   const corrida = semanasDeCorrida(estado.corrida, agora, 1)[0]!;
   const ultimaCorrida = corridasRecentes(estado.corrida)[0];
   const meta = estado.corrida.metaKmPorSemana;
+  const comido = totalDoDia(estado.nutricao, agora);
+  const metaKcal = estado.nutricao.meta.kcalPorDia;
   const atividades = treinos.length + corrida.corridas;
 
   // QA-1 / ADR-0010: baixa antecipadamente as animações dos próximos treinos (ex.: em casa, no Wi-Fi).
@@ -89,6 +92,15 @@ export default function Hoje() {
           </>
         }
         lateral={
+          <>
+          <Secao titulo="Refeições">
+            <Cartao>
+              <Text style={tipo.titulo}>{kcal(comido.kcal)}{metaKcal ? <Text style={tipo.apoio}> de {kcal(metaKcal)}</Text> : null}</Text>
+              {metaKcal ? <Medidor fracao={comido.kcal / metaKcal} rotulo="Calorias de hoje" /> : null}
+              <Text style={tipo.nota}>{comido.kcal ? `Proteína ${comido.proteinaG} g · Carboidrato ${comido.carboidratoG} g · Gordura ${comido.gorduraG} g` : 'Nenhuma refeição registrada hoje.'}</Text>
+              <Botao variante="secundario" titulo="Registrar refeição" icone="restaurant" onPress={() => router.push({ pathname: '/refeicao/[refeicaoId]', params: { refeicaoId: 'nova' } })} />
+            </Cartao>
+          </Secao>
           <Secao titulo="Corrida">
             <Cartao>
               {meta ? (
@@ -105,6 +117,7 @@ export default function Hoje() {
               {rastreio ? null : <Botao variante="secundario" titulo="Iniciar corrida" icone="walk" onPress={() => router.push('/corrida/gravar')} />}
             </Cartao>
           </Secao>
+          </>
         }
       />
     </Tela>

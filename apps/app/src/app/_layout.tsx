@@ -42,6 +42,7 @@ export default function Raiz() {
             <Stack.Screen name="corrida/gravar" options={{ title: '' }} />
             <Stack.Screen name="corrida/manual" options={{ title: '' }} />
             <Stack.Screen name="corrida/[corridaId]" options={{ title: '' }} />
+            <Stack.Screen name="refeicao/[refeicaoId]" options={{ title: '' }} />
             <Stack.Screen name="privacidade" options={{ title: '' }} />
             <Stack.Screen name="sessao/[sessaoId]" options={{ title: '' }} />
             <Stack.Screen name="exercicio" options={{ title: '' }} />

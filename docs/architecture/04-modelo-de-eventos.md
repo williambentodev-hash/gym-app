@@ -96,6 +96,15 @@ Todos com `schemaVersion: 1`. O envelope (`eventId`, `deviceId`, `ocorridoEm`, `
 | `CorridaExcluida` | `corridaId` | |
 | `MetaCorridaDefinida` | `kmPorSemana` | 0 = sem meta |
 
+### Nutrição ([ADR-0021](../adr/0021-refeicoes-com-estimativa-por-foto.md))
+
+| Evento | Payload | Observação |
+|---|---|---|
+| `RefeicaoRegistrada` | `refeicaoId, em, tipo, itens[{nome, gramas, kcal, proteinaG, carboidratoG, gorduraG, alimentoId?, estimado?}]` | nutrientes da porção, copiados no registro; `estimado` = peso da IA não corrigido |
+| `RefeicaoEditada` | igual (inteiro, P4) | |
+| `RefeicaoExcluida` | `refeicaoId` | |
+| `MetaNutricaoDefinida` | `kcalPorDia, proteinaPorDiaG` | 0 = sem meta |
+
 **Regra de imutabilidade da sessão** (01-dominio §8), aplicada no reducer: depois de `SessaoConcluida`, `SessaoEncerradaPorInatividade` ou `SessaoDescartada`, **qualquer** evento daquela sessão é no-op (P8).
 
 ## 4. Decisões de modelagem

@@ -122,6 +122,33 @@ export const PropostaFicha = z.object({
 });
 export type PropostaFicha = z.infer<typeof PropostaFicha>;
 
+// --- Estimativa de refeição por foto ou descrição (ADR-0021) ---
+
+/** A foto vai reduzida e sem metadados; nada disso é guardado no servidor. */
+export const PedidoEstimativa = z
+  .object({
+    /** JPEG em base64, sem o prefixo "data:". */
+    imagem: z.string().regex(/^[A-Za-z0-9+/]+=*$/).max(900_000).optional(),
+    descricao: z.string().trim().max(400).optional(),
+    pratoCm: z.number().int().min(10).max(45).optional(),
+  })
+  .refine((p) => p.imagem || p.descricao, { message: 'envie uma foto ou uma descrição' });
+export type PedidoEstimativa = z.infer<typeof PedidoEstimativa>;
+
+const Quantidade = z.number().min(0).max(1000);
+export const EstimativaRefeicao = z.object({
+  itens: z.array(z.object({
+    nome: z.string().min(1).max(100),
+    gramas: z.number().positive(),
+    minimo: z.number().min(0),
+    maximo: z.number().min(0),
+    /** Item da tabela nutricional. Ausente: não há equivalente e os valores por 100 g são da própria IA. */
+    alimentoId: z.string().optional(),
+    por100g: z.object({ kcal: Quantidade, proteinaG: Quantidade, carboidratoG: Quantidade, gorduraG: Quantidade }),
+  })),
+});
+export type EstimativaRefeicao = z.infer<typeof EstimativaRefeicao>;
+
 export const PullResponse = z.object({
   eventos: z.array(EventoConfirmado),
   headSeq: z.number().int().nonnegative(),
