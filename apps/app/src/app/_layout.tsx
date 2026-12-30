@@ -6,8 +6,8 @@ import { useFonts } from 'expo-font';
 import { NavigationBar } from 'expo-navigation-bar';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { View } from 'react-native';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { Platform, View } from 'react-native';
+import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppProvider } from '../aplicacao/contexto';
 import { RastreioProvider } from '../aplicacao/rastreio';
 import { cores, fonte } from '../ui/tema';
@@ -23,7 +23,6 @@ export default function Raiz() {
         <RastreioProvider>
         <View style={{ flex: 1, backgroundColor: cores.fundo }}>
           <StatusBar style="light" />
-          {/* Botões do Android claros sobre faixa escura; o padrão é uma faixa branca. */}
           <NavigationBar style="light" />
           <Stack
             screenOptions={{
@@ -48,9 +47,18 @@ export default function Raiz() {
             <Stack.Screen name="exercicio" options={{ title: '' }} />
             <Stack.Screen name="ia" options={{ presentation: 'modal', title: '' }} />
           </Stack>
+          <FundoBotoesAndroid />
         </View>
         </RastreioProvider>
       </AppProvider>
     </SafeAreaProvider>
   );
+}
+
+/** Fundo dos três botões do Android. A faixa do sistema (desligada em app.json) sai branca mesmo no tema escuro. */
+function FundoBotoesAndroid() {
+  const { bottom } = useSafeAreaInsets();
+  // Por gestos o rodapé tem ~24 dp e não precisa de fundo; com botões, 48 dp.
+  if (Platform.OS !== 'android' || bottom < 40) return null;
+  return <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: bottom, backgroundColor: cores.superficie }} />;
 }

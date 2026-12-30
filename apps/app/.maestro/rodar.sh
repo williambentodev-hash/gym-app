@@ -5,13 +5,7 @@ adb shell cmd overlay enable-exclusive --category "com.android.internal.systemui
 adb shell wm density 480
 adb shell settings put system font_scale 1.15
 adb shell settings put global hide_error_dialogs 1 # avisos do próprio emulador tapam a tela
-# Reinicia: trocar navegação e densidade com o sistema ligado deixa a barra de botões com a cor errada.
-sleep 5
-adb reboot
-adb wait-for-device
-until [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ]; do sleep 2; done
-sleep 20
-adb shell input keyevent 82
+sleep 15
 adb install app.apk
 mkdir -p telas
 codigo=0

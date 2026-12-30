@@ -39,7 +39,8 @@ await passo('Corrida: grava com GPS e a pausa congela a distância', async () =>
   await ver('Distância na semana'); // a aba Hoje também tem "Iniciar corrida": espera a troca terminar
   await clicar('Iniciar corrida');
   await ver('Pronto para correr?');
-  await (await page.waitForSelector('::-p-xpath(//button[normalize-space()="Iniciar"] | //*[@role="button"][.//text()="Iniciar"])', { visible: true })).click();
+  // locator: espera o botão ficar habilitado e parado (a tela entra com o botão desabilitado até o banco abrir).
+  await page.locator('::-p-xpath(//button[normalize-space()="Iniciar"][not(@aria-disabled="true")] | //*[@role="button"][.//text()="Iniciar"][not(@aria-disabled="true")])').click();
   await ver('GPS com bom sinal');
   await correr(700);
   await ver('Ritmo agora');
