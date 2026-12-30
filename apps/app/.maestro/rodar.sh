@@ -5,12 +5,19 @@ adb shell cmd overlay enable-exclusive --category "com.android.internal.systemui
 adb shell wm density 480
 adb shell settings put system font_scale 1.15
 adb shell settings put global hide_error_dialogs 1 # avisos do próprio emulador tapam a tela
-sleep 15
+# Reinicia: trocar navegação e densidade com o sistema ligado deixa a barra de botões com a cor errada.
+sleep 5
+adb reboot
+adb wait-for-device
+until [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ]; do sleep 2; done
+sleep 20
+adb shell input keyevent 82
 adb install app.apk
 mkdir -p telas
 codigo=0
 maestro test --test-output-dir telas/maestro apps/app/.maestro/telas.yml || codigo=1
 adb exec-out screencap -p > telas/final-1.png
+adb shell dumpsys window windows | grep -A45 'com.williambento.gymapp/' > telas/janela.txt
 
 # Corrida com a tela apagada: 3 m por segundo para o norte, durante 90 s, fora da tomada.
 adb shell dumpsys battery unplug
